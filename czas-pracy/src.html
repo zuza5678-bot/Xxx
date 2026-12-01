@@ -1,0 +1,690 @@
+<title>Ewidencja Czasu Pracy</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: narzędzie kadrowe — przyklejony nagłówek z miesiącem i zapisem, zakładki, karta ewidencji jak tabela godzin z dniami w wierszach */
+:root {
+  --bg: #F2F4F7; --surface: #FFFFFF; --surface-2: #E8ECF2; --line: #D2D9E3;
+  --fg: #151C27; --muted: #586477; --accent: #24497A; --accent-fg: #FFFFFF;
+  --night: #5A4BA8; --night-bg: #ECE9FA; --hol: #F7EBE6; --wkd: #EEF1F5;
+  --ok: #2E7D4F; --warn: #A86A12; --crit: #B8412F;
+  --ok-bg: #E3F1E8; --warn-bg: #FBF0DC; --crit-bg: #F8E3DF;
+  --f-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  --r: 10px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #10151D; --surface: #18202B; --surface-2: #212B38; --line: #323E4E;
+  --fg: #E5EAF1; --muted: #9AA6B7; --accent: #8DB4EA; --accent-fg: #0E1A2B;
+  --night: #B3A8F0; --night-bg: #2A2547; --hol: #3A2620; --wkd: #1C2531;
+  --ok: #6CC48E; --warn: #E3B15C; --crit: #EE8A78;
+  --ok-bg: #1B3325; --warn-bg: #3A2E17; --crit-bg: #3D211C; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #10151D; --surface: #18202B; --surface-2: #212B38; --line: #323E4E;
+  --fg: #E5EAF1; --muted: #9AA6B7; --accent: #8DB4EA; --accent-fg: #0E1A2B;
+  --night: #B3A8F0; --night-bg: #2A2547; --hol: #3A2620; --wkd: #1C2531;
+  --ok: #6CC48E; --warn: #E3B15C; --crit: #EE8A78;
+  --ok-bg: #1B3325; --warn-bg: #3A2E17; --crit-bg: #3D211C; color-scheme: dark }
+
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 15px; line-height: 1.5 }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg) }
+.wrap { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 48px }
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0; line-height: 1.2 }
+h1 { font-size: 1.45rem; font-weight: 700 }
+h2 { font-size: 1.2rem; font-weight: 700 }
+h3 { font-size: 1rem; font-weight: 600 }
+p { margin: 0 }
+.muted { color: var(--muted) }
+.small { font-size: .85rem }
+.mono, td.n, th.n { font-family: var(--f-mono); font-variant-numeric: tabular-nums }
+td.n, th.n { text-align: right; white-space: nowrap }
+td.n { font-size: .84rem }
+
+header.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line) }
+.top-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding-block: 12px 8px }
+.brand { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; min-width: 0 }
+.brand .clock { font-family: var(--f-mono); color: var(--accent); font-weight: 600 }
+.month-nav { display: flex; align-items: center; gap: 4px }
+.month-nav .lbl { font-family: var(--f-display); font-weight: 700; min-width: 9.5em; text-align: center; font-size: 1.02rem }
+.top-actions { margin-left: auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap }
+.save-state { font-size: .82rem; color: var(--muted) }
+.save-state.dirty { color: var(--warn); font-weight: 600 }
+nav.tabs { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none }
+nav.tabs button { border: 0; background: none; color: var(--muted); font: 600 .93rem var(--f-body); padding: 8px 12px; border-bottom: 3px solid transparent; cursor: pointer; white-space: nowrap }
+nav.tabs button[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--accent) }
+
+button.btn { font: 600 .9rem var(--f-body); border-radius: 8px; padding: 7px 13px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; white-space: nowrap }
+button.btn:hover { border-color: var(--accent) }
+button.btn.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent) }
+button.btn.danger { color: var(--crit) }
+button.btn.danger.armed { background: var(--crit); color: var(--surface); border-color: var(--crit) }
+button.btn:disabled { opacity: .5; cursor: default }
+button.icon { width: 34px; height: 34px; padding: 0; font-size: 1.1rem; line-height: 1 }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+
+input, select { font: inherit; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; min-width: 0 }
+input:disabled, select:disabled { opacity: .35 }
+input[type="time"] { font-family: var(--f-mono); font-size: .85rem; width: 6.6em }
+input.min { width: 4.2em; font-family: var(--f-mono); font-size: .85rem; text-align: right }
+label.field { display: grid; gap: 3px; font-size: .82rem; color: var(--muted); font-weight: 600 }
+label.field input, label.field select { font-weight: 400; color: var(--fg); font-size: .95rem; padding: 6px 8px }
+
+main section { display: grid; gap: 18px; padding-top: 18px }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 16px }
+.banner { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; background: var(--warn-bg); border-radius: var(--r); padding: 10px 14px; font-size: .92rem }
+.banner b { color: var(--warn) }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center }
+.row.between { justify-content: space-between }
+
+.emp-pick { display: flex; flex-wrap: wrap; gap: 6px }
+.emp-pick button { border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 999px; padding: 5px 12px; font: 600 .88rem var(--f-body); cursor: pointer }
+.emp-pick button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent) }
+.emp-pick .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--crit); margin-left: 6px; vertical-align: middle }
+
+.month-info { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: .9rem; color: var(--muted) }
+.month-info b { color: var(--fg); font-family: var(--f-mono); font-weight: 600 }
+
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 10px 12px; display: grid; gap: 2px }
+.stat .k { font-size: .76rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 700 }
+.stat .v { font-family: var(--f-mono); font-size: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums }
+.stat .s { font-size: .8rem; color: var(--muted) }
+.stat.warn .v { color: var(--warn) } .stat.crit .v { color: var(--crit) } .stat.ok .v { color: var(--ok) } .stat.night .v { color: var(--night) }
+
+.tbl-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r) }
+table { border-collapse: collapse; width: 100% }
+th, td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle }
+th { font-size: .74rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 700; background: var(--surface-2); white-space: nowrap }
+tbody tr:last-child td { border-bottom: 0 }
+tr.wkd td { background: var(--wkd) }
+tr.hol td { background: var(--hol) }
+td.day { white-space: nowrap }
+td.day .d { font-family: var(--f-mono); font-weight: 600; display: inline-block; width: 1.6em; text-align: right }
+td.day .w { color: var(--muted); font-size: .82rem; margin-left: 6px }
+td.day .h { display: block; font-size: .74rem; color: var(--crit); margin-left: 2.2em; line-height: 1.1 }
+td.n.zero { color: var(--muted); opacity: .45 }
+td.n.nt { color: var(--night) }
+td.n.o50 { color: var(--warn) } td.n.o100 { color: var(--crit) }
+td.flags { font-size: .8rem; min-width: 12em }
+.pill { display: inline-block; border-radius: 999px; padding: 1px 8px; font-size: .76rem; font-weight: 700; margin: 1px 4px 1px 0; white-space: nowrap }
+.pill.crit { background: var(--crit-bg); color: var(--crit) }
+.pill.warn { background: var(--warn-bg); color: var(--warn) }
+.pill.ok { background: var(--ok-bg); color: var(--ok) }
+.pill.night { background: var(--night-bg); color: var(--night) }
+tfoot td { font-weight: 700; background: var(--surface-2); border-bottom: 0 }
+select.type { font-size: .85rem; max-width: 12.5em }
+
+.legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8px 22px; font-size: .88rem }
+.legend div { min-width: 0 }
+.legend b { font-family: var(--f-mono); font-weight: 600; margin-right: 6px }
+.rules { display: grid; gap: 8px; font-size: .9rem; max-width: 72ch }
+.rules p b { font-weight: 700 }
+ul.issues { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; font-size: .92rem }
+.emp-grid { display: grid; gap: 12px }
+.emp-row { display: grid; grid-template-columns: 2fr 1.6fr .8fr .9fr 1fr auto; gap: 10px; align-items: end; padding-bottom: 12px; border-bottom: 1px solid var(--line) }
+.emp-row:last-child { border-bottom: 0 }
+.settings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; max-width: 760px }
+textarea.copy { width: 100%; min-height: 120px; font: .8rem var(--f-mono); background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-radius: 6px }
+
+.toast { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--fg); color: var(--bg); padding: 9px 16px; border-radius: 8px; font-weight: 600; font-size: .9rem; z-index: 20; max-width: calc(100% - 32px) }
+@media (max-width: 720px) {
+  .emp-row { grid-template-columns: 1fr 1fr }
+  .emp-row .wide { grid-column: 1 / -1 }
+  .top-actions { margin-left: 0 }
+  .month-nav .lbl { min-width: 8em }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="top-row">
+      <div class="brand"><h1>Ewidencja czasu pracy</h1><span class="clock small" id="normInfo"></span></div>
+      <div class="month-nav">
+        <button class="btn icon" id="prevM" aria-label="Poprzedni miesiąc">‹</button>
+        <span class="lbl" id="monthLbl"></span>
+        <button class="btn icon" id="nextM" aria-label="Następny miesiąc">›</button>
+      </div>
+      <div class="top-actions">
+        <span class="save-state" id="saveState"></span>
+        <button class="btn primary" id="btnSave">Zapisz</button>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="karta" aria-selected="true">Karta ewidencji</button>
+      <button role="tab" data-tab="zest" aria-selected="false">Zestawienie miesiąca</button>
+      <button role="tab" data-tab="prac" aria-selected="false">Pracownicy</button>
+      <button role="tab" data-tab="ust" aria-selected="false">Ustawienia i zasady</button>
+    </nav>
+  </header>
+
+  <main>
+    <div id="sampleBanner" class="banner" hidden style="margin-top:14px">
+      <span><b>Dane przykładowe.</b> Pracownicy i godziny za listopad 2026 są fikcyjne i pokazują, jak działa narzędzie.</span>
+      <button class="btn danger" id="clearSample">Usuń przykłady i zacznij od zera</button>
+    </div>
+
+    <section id="tab-karta">
+      <div class="emp-pick" id="empPick"></div>
+      <div class="month-info" id="monthInfo"></div>
+      <div class="stats" id="stats"></div>
+      <div class="row between">
+        <div class="row">
+          <button class="btn" id="fillMonth">Wypełnij dni robocze wg harmonogramu</button>
+          <button class="btn danger" id="clearMonth">Wyczyść miesiąc</button>
+        </div>
+        <span class="small muted">Przerwa = minuty niewliczane do czasu pracy. 15 min z art. 134 KP wlicza się, więc go nie wpisuj.</span>
+      </div>
+      <div class="tbl-wrap">
+        <table id="karta">
+          <thead><tr>
+            <th>Dzień</th><th>Rodzaj</th><th>Od</th><th>Do</th><th class="n">Przerwa</th>
+            <th class="n">Godziny</th><th class="n">Nocne</th><th class="n">Nadg. 50%</th><th class="n">Nadg. 100%</th><th>Uwagi</th>
+          </tr></thead>
+          <tbody></tbody>
+          <tfoot></tfoot>
+        </table>
+      </div>
+      <div class="card legend" id="legend"></div>
+    </section>
+
+    <section id="tab-zest" hidden>
+      <div class="row between">
+        <h2 id="zestTitle"></h2>
+        <div class="row">
+          <button class="btn" id="copyTsv">Kopiuj do Excela</button>
+          <button class="btn primary" id="dlCsv">Pobierz CSV</button>
+        </div>
+      </div>
+      <div class="tbl-wrap"><table id="zest"><thead></thead><tbody></tbody><tfoot></tfoot></table></div>
+      <textarea class="copy" id="copyBox" hidden readonly aria-label="Zestawienie do skopiowania"></textarea>
+      <div class="card">
+        <h3 style="margin-bottom:8px">Do sprawdzenia w tym miesiącu</h3>
+        <ul class="issues" id="issues"></ul>
+      </div>
+      <p class="small muted">Kwoty są szacunkiem: stawka godzinowa = wynagrodzenie zasadnicze ÷ wymiar godzin w miesiącu dla etatu. Dodatek nocny liczony od minimalnego wynagrodzenia (art. 151⁸ KP). Nie uwzględnia składników zmiennych.</p>
+    </section>
+
+    <section id="tab-prac" hidden>
+      <div class="row between">
+        <h2>Pracownicy</h2>
+        <button class="btn primary" id="addEmp">Dodaj pracownika</button>
+      </div>
+      <div class="card emp-grid" id="empList"></div>
+    </section>
+
+    <section id="tab-ust" hidden>
+      <div class="card">
+        <h2 style="margin-bottom:12px">Ustawienia</h2>
+        <div class="settings-grid">
+          <label class="field">Pora nocna zaczyna się o (8 godzin, art. 151⁷ KP)
+            <select id="setNight"></select>
+          </label>
+          <label class="field">Minimalne wynagrodzenie (zł) do dodatku nocnego
+            <input type="number" id="setWage" min="0" step="1">
+          </label>
+        </div>
+      </div>
+      <div class="card rules">
+        <h2>Jak liczy narzędzie</h2>
+        <p><b>System i okres.</b> Podstawowy system czasu pracy (8 h na dobę, przeciętnie 40 h w 5-dniowym tygodniu), okres rozliczeniowy 1 miesiąc.</p>
+        <p><b>Wymiar (art. 130 KP).</b> 8 h × dni od poniedziałku do piątku, minus 8 h za każde święto przypadające w dzień inny niż niedziela. Wigilia (24.12) jest dniem wolnym od 2025 r. Dla niepełnego etatu wymiar mnoży się przez etat.</p>
+        <p><b>Nieobecności.</b> Usprawiedliwione nieobecności w dni robocze (urlop, L4, opieka, okolicznościowy) obniżają wymiar o 8 h × etat. Nieobecność nieusprawiedliwiona nie obniża wymiaru.</p>
+        <p><b>Nadgodziny dobowe (art. 151¹ KP).</b> Godziny ponad 8 w dniu: dodatek 50%, a 100% gdy przypadają w porze nocnej albo praca była w niedzielę lub święto.</p>
+        <p><b>Nadgodziny średniotygodniowe.</b> Godziny przepracowane ponad wymiar (po odjęciu nadgodzin dobowych): dodatek 100%. Dla niepełnego etatu nadwyżka do wymiaru pełnego etatu to godziny ponadwymiarowe (dodatek wg umowy, art. 151 § 5 KP), a dopiero dalsze to nadgodziny.</p>
+        <p><b>Kontrole.</b> Odpoczynek dobowy min. 11 h (art. 132), tygodniowy min. 35 h (art. 133), limit 150 nadgodzin w roku (art. 151 § 3), praca w niedzielę lub święto wymaga innego dnia wolnego (art. 151¹¹).</p>
+        <p class="small muted">Narzędzie nie obsługuje systemu równoważnego, zadaniowego, ruchomego czasu pracy ani dłuższych okresów rozliczeniowych. Sprawdź wyniki z regulaminem pracy firmy.</p>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const SEED = /*SEED*/;
+(function () {
+"use strict";
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+const TYPES = [
+  ["P", "Praca", false], ["UW", "Urlop wypoczynkowy", true], ["UŻ", "Urlop na żądanie", true],
+  ["L4", "Zwolnienie lekarskie", true], ["OP", "Opieka (art. 188 / zasiłek)", true], ["UO", "Urlop okolicznościowy", true],
+  ["UB", "Urlop bezpłatny", true], ["NU", "Inna nieob. usprawiedliwiona", true], ["NN", "Nieob. nieusprawiedliwiona", false],
+  ["WS", "Wolne za sobotę / święto", false], ["WN", "Wolne za niedzielę / święto", false]
+];
+const TYPE_NAME = Object.fromEntries(TYPES.map(t => [t[0], t[1]]));
+const REDUCES = new Set(TYPES.filter(t => t[2]).map(t => t[0]));
+const MONTHS = ["styczeń", "luty", "marzec", "kwiecień", "maj", "czerwiec", "lipiec", "sierpień", "wrzesień", "październik", "listopad", "grudzień"];
+const MONTHS_GEN = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia"];
+const WD = ["nd", "pn", "wt", "śr", "cz", "pt", "sb"];
+
+let S, cur = { y: 2026, m: 11 }, empId = null, tab = "karta", dirty = false, readOnly = false, artifactNs = null, downloadsNs = null;
+
+/* ---------- daty i święta ---------- */
+const pad = n => String(n).padStart(2, "0");
+const iso = (y, m, d) => `${y}-${pad(m)}-${pad(d)}`;
+const dayNum = (y, m, d) => Date.UTC(y, m - 1, d) / 864e5;
+const dow = (y, m, d) => new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+const daysIn = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate();
+function fromNum(n) { const dt = new Date(n * 864e5); return [dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate()]; }
+const holCache = {};
+function holidays(y) {
+  if (holCache[y]) return holCache[y];
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25),
+    g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4,
+    l = (32 + 2 * e + 2 * i - h - k) % 7, mm = Math.floor((a + 11 * h + 22 * l) / 451),
+    em = Math.floor((h + l - 7 * mm + 114) / 31), ed = ((h + l - 7 * mm + 114) % 31) + 1;
+  const easter = dayNum(y, em, ed);
+  const H = {};
+  const fixed = [[1, 1, "Nowy Rok"], [1, 6, "Trzech Króli"], [5, 1, "Święto Pracy"], [5, 3, "Święto Konstytucji 3 Maja"], [8, 15, "Wniebowzięcie NMP"], [11, 1, "Wszystkich Świętych"], [11, 11, "Święto Niepodległości"], [12, 25, "Boże Narodzenie"], [12, 26, "Drugi dzień Bożego Narodzenia"]];
+  if (y >= 2025) fixed.push([12, 24, "Wigilia"]);
+  fixed.forEach(([m, d, n]) => H[iso(y, m, d)] = n);
+  [[0, "Wielkanoc"], [1, "Poniedziałek Wielkanocny"], [49, "Zielone Świątki"], [60, "Boże Ciało"]].forEach(([off, n]) => { const [yy, m, d] = fromNum(easter + off); H[iso(yy, m, d)] = n; });
+  return holCache[y] = H;
+}
+function wymiarFull(y, m) { // minuty, pełny etat
+  const H = holidays(y); let wd = 0, hol = 0;
+  for (let d = 1; d <= daysIn(y, m); d++) { const w = dow(y, m, d); if (w >= 1 && w <= 5) wd++; if (H[iso(y, m, d)] && w !== 0) hol++; }
+  return { min: (wd - hol) * 480, days: wd - hol };
+}
+const isWorkday = (y, m, d) => { const w = dow(y, m, d); return w >= 1 && w <= 5 && !holidays(y)[iso(y, m, d)]; };
+const isSunHol = (y, m, d) => dow(y, m, d) === 0 || !!holidays(y)[iso(y, m, d)];
+
+/* ---------- czas ---------- */
+const toMin = t => { if (!t || !/^\d{1,2}:\d{2}$/.test(t)) return null; const [h, m] = t.split(":").map(Number); return h * 60 + m; };
+const fmt = min => { min = Math.round(min); const s = min < 0 ? "−" : ""; min = Math.abs(min); return `${s}${Math.floor(min / 60)}:${pad(min % 60)}`; };
+const dec = min => (Math.round(min / 60 * 100) / 100).toFixed(2).replace(".", ",");
+const zl = v => v.toLocaleString("pl-PL", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " zł";
+const overlap = (a1, a2, b1, b2) => Math.max(0, Math.min(a2, b2) - Math.max(a1, b1));
+function nightIn(s, e) { const ns = (S.settings.nightStart ?? 22) * 60; let t = 0; for (const off of [-1440, 0, 1440]) t += overlap(s, e, ns + off, ns + off + 480); return t; }
+
+/* ---------- obliczenia ---------- */
+function interval(entry) { // względem początku dnia, koniec może przejść przez północ
+  if (!entry || entry.t !== "P") return null;
+  const s = toMin(entry.od), e0 = toMin(entry.do);
+  if (s == null || e0 == null) return null;
+  const e = e0 <= s ? e0 + 1440 : e0;
+  return { s, e };
+}
+function dayCalc(entry, y, m, d) {
+  const r = { worked: 0, night: 0, ot50: 0, ot100: 0, sunHol: 0, missing: false };
+  if (!entry) return r;
+  if (entry.t === "P") {
+    const iv = interval(entry);
+    if (!iv) { r.missing = true; return r; }
+    r.worked = Math.max(0, iv.e - iv.s - (Number(entry.p) || 0));
+    r.night = nightIn(iv.s, iv.e);
+    const ot = Math.max(0, r.worked - 480);
+    if (isSunHol(y, m, d)) { r.sunHol = r.worked; r.ot100 = ot; }
+    else { const otN = Math.min(ot, nightIn(iv.e - ot, iv.e)); r.ot100 = otN; r.ot50 = ot - otN; }
+  }
+  return r;
+}
+function empEntries(id) { return (S.entries[id] ||= {}); }
+function absIntervals(id) {
+  const E = empEntries(id), out = [];
+  for (const k of Object.keys(E)) { const iv = interval(E[k]); if (!iv) continue; const [y, m, d] = k.split("-").map(Number); const base = dayNum(y, m, d) * 1440; out.push({ s: base + iv.s, e: base + iv.e, k }); }
+  return out.sort((a, b) => a.s - b.s);
+}
+function monthCalc(emp, y, m) {
+  const E = empEntries(emp.id), W = wymiarFull(y, m), etat = Number(emp.etat) || 1;
+  const t = { days: [], worked: 0, night: 0, ot50: 0, ot100: 0, sunHol: 0, absMin: 0, absDays: 0, workDays: 0, issues: [], dayIssues: {} };
+  const addIssue = (k, level, text) => { (t.dayIssues[k] ||= []).push({ level, text }); };
+  for (let d = 1; d <= daysIn(y, m); d++) {
+    const k = iso(y, m, d), en = E[k], c = dayCalc(en, y, m, d);
+    t.days.push({ d, k, en, c });
+    t.worked += c.worked; t.night += c.night; t.ot50 += c.ot50; t.ot100 += c.ot100; t.sunHol += c.sunHol;
+    if (en && en.t === "P" && !c.missing) t.workDays++;
+    if (en && REDUCES.has(en.t) && isWorkday(y, m, d)) { t.absMin += Math.round(480 * etat); t.absDays++; }
+    if (c.missing) addIssue(k, "warn", "Brak godzin");
+    if (en && en.t === "NN") addIssue(k, "crit", "Nieobecność nieusprawiedliwiona");
+    if (c.sunHol > 0) addIssue(k, "warn", "Niedziela/święto: udziel dnia wolnego");
+    if (c.worked > 13 * 60) addIssue(k, "crit", "Ponad 13 h pracy");
+    if (en && en.t === "P" && etat < 1 && c.worked > 480 * etat && c.worked <= 480) { /* ponadwymiar liczony w miesiącu */ }
+  }
+  // odpoczynek dobowy (art. 132) i tygodniowy (art. 133)
+  const ivs = absIntervals(emp.id), mStart = dayNum(y, m, 1) * 1440, mEnd = dayNum(y, m, daysIn(y, m)) * 1440 + 1440;
+  for (let i = 1; i < ivs.length; i++) {
+    const cur2 = ivs[i], prev = ivs[i - 1];
+    if (cur2.s < mStart || cur2.s >= mEnd) continue;
+    const gap = cur2.s - prev.e;
+    if (gap < 0) addIssue(cur2.k, "crit", "Zmiana nachodzi na poprzednią");
+    else if (gap < 660) addIssue(cur2.k, "crit", `Odpoczynek dobowy ${fmt(gap)} (min. 11 h)`);
+  }
+  const first = dayNum(y, m, 1), w0 = first - ((dow(y, m, 1) + 6) % 7);
+  for (let ws = w0; ws < dayNum(y, m, daysIn(y, m)) + 1; ws += 7) {
+    const a = ws * 1440, b = a + 7 * 1440;
+    const inside = ivs.filter(v => v.e > a && v.s < b);
+    if (!inside.length) continue;
+    let best = 0, p = a;
+    for (const v of inside) { best = Math.max(best, v.s - p); p = Math.max(p, v.e); }
+    best = Math.max(best, b - p);
+    if (best < 35 * 60) {
+      const [yy, mm, dd] = fromNum(ws), anchor = inside[inside.length - 1].k;
+      addIssue(anchor, best < 24 * 60 ? "crit" : "warn", `Odpoczynek tygodniowy od ${pad(dd)}.${pad(mm)}: ${fmt(best)} (min. 35 h)`);
+    }
+  }
+  const dailyOT = t.ot50 + t.ot100;
+  t.wymiar = Math.round(W.min * etat);
+  t.target = Math.max(0, t.wymiar - t.absMin);
+  const normal = t.worked - dailyOT;
+  const excess = normal - t.target;
+  t.saldo = excess;
+  t.ponad = 0; t.otAvg = 0;
+  if (excess > 0) {
+    if (etat < 1) {
+      const fullTarget = Math.max(0, W.min - t.absDays * 480);
+      t.ponad = Math.min(excess, Math.max(0, fullTarget - t.target));
+      t.otAvg = excess - t.ponad;
+    } else t.otAvg = excess;
+  }
+  t.ot100Total = t.ot100 + t.otAvg;
+  t.otTotal = t.ot50 + t.ot100Total;
+  // od początku roku
+  t.ytd = t.otTotal;
+  for (let mm = 1; mm < m; mm++) {
+    const prefix = `${y}-${pad(mm)}-`;
+    if (Object.keys(empEntries(emp.id)).some(k => k.startsWith(prefix))) t.ytd += monthCalcLite(emp, y, mm);
+  }
+  // kwoty
+  const rate = emp.salary && t.wymiar ? emp.salary / (t.wymiar / 60) : 0;
+  t.rate = rate;
+  t.payOT = rate * (t.ot50 / 60 * 1.5 + t.ot100Total / 60 * 2);
+  t.payNight = W.min ? (S.settings.minWage || 0) / (W.min / 60) * 0.2 * (t.night / 60) : 0;
+  t.payPonad = rate * t.ponad / 60;
+  Object.entries(t.dayIssues).forEach(([k, arr]) => arr.forEach(x => t.issues.push({ k, ...x })));
+  if (t.ytd > 150 * 60) t.issues.push({ k: null, level: "crit", text: `Nadgodziny od początku roku: ${fmt(t.ytd)} (limit 150 h, art. 151 § 3)` });
+  else if (t.ytd > 130 * 60) t.issues.push({ k: null, level: "warn", text: `Nadgodziny od początku roku: ${fmt(t.ytd)}, blisko limitu 150 h` });
+  if (t.saldo < 0 && t.days.some(x => x.en)) t.issues.push({ k: null, level: "warn", text: `Niedopracowanie ${fmt(-t.saldo)} względem wymiaru` });
+  return t;
+}
+function monthCalcLite(emp, y, m) { // tylko suma nadgodzin, bez rekurencji
+  const E = empEntries(emp.id), W = wymiarFull(y, m), etat = Number(emp.etat) || 1;
+  let worked = 0, daily = 0, absMin = 0, absDays = 0;
+  for (let d = 1; d <= daysIn(y, m); d++) {
+    const en = E[iso(y, m, d)], c = dayCalc(en, y, m, d);
+    worked += c.worked; daily += c.ot50 + c.ot100;
+    if (en && REDUCES.has(en.t) && isWorkday(y, m, d)) { absMin += Math.round(480 * etat); absDays++; }
+  }
+  const target = Math.max(0, Math.round(W.min * etat) - absMin), excess = worked - daily - target;
+  let avg = 0;
+  if (excess > 0) { if (etat < 1) { const ft = Math.max(0, W.min - absDays * 480); avg = excess - Math.min(excess, Math.max(0, ft - target)); } else avg = excess; }
+  return daily + avg;
+}
+
+/* ---------- stan i zapis ---------- */
+function setDirty(v) {
+  dirty = v;
+  const st = $("#saveState"), btn = $("#btnSave");
+  if (readOnly) { st.textContent = v ? "Zmiany tylko w tym widoku (zapis niedostępny)" : "Tylko do odczytu"; st.className = "save-state"; btn.hidden = true; }
+  else { st.textContent = v ? "Niezapisane zmiany" : "Zapisano"; st.className = "save-state" + (v ? " dirty" : ""); btn.hidden = false; btn.disabled = !v; }
+  try { if (v) sessionStorage.setItem("ecp-draft", JSON.stringify(S)); else sessionStorage.removeItem("ecp-draft"); } catch (e) {}
+}
+function changed() { if (S.sample) { /* zostaw flagę do świadomego usunięcia */ } setDirty(true); }
+let toastT;
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 2600); }
+async function save() {
+  if (!artifactNs || readOnly) return;
+  const btn = $("#btnSave"); btn.disabled = true; $("#saveState").textContent = "Zapisywanie…";
+  try {
+    await artifactNs.publish({ "data.json": JSON.stringify(S, null, 1) });
+    setDirty(false); toast("Zapisano");
+  } catch (e) {
+    const code = e && e.code;
+    if (code === "conflict") { $("#saveState").textContent = "Ktoś zapisał wcześniej, wczytuję nowszą wersję"; return; }
+    if (["not_writer", "not_granted", "consent_required", "capability_disabled", "capability_removed", "not_declared"].includes(code)) { readOnly = true; setDirty(dirty); toast("Ten widok jest tylko do odczytu, zapis niedostępny"); return; }
+    if (code === "rate_limited") { toast("Zbyt częste zapisy, spróbuj za chwilę"); setDirty(true); return; }
+    toast("Zapis się nie udał, spróbuj ponownie"); setDirty(true);
+  }
+}
+
+/* ---------- render ---------- */
+const curEmp = () => S.employees.find(e => e.id === empId) || S.employees[0];
+function renderHeader() {
+  $("#monthLbl").textContent = `${MONTHS[cur.m - 1]} ${cur.y}`;
+  const W = wymiarFull(cur.y, cur.m);
+  $("#normInfo").textContent = `wymiar ${W.min / 60} h`;
+  document.querySelectorAll("nav.tabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === tab)));
+  ["karta", "zest", "prac", "ust"].forEach(t => $("#tab-" + t).hidden = t !== tab);
+  $("#sampleBanner").hidden = !S.sample;
+}
+function pill(level, text) { return `<span class="pill ${level}">${esc(text)}</span>`; }
+
+function renderKarta() {
+  const pick = $("#empPick");
+  if (!S.employees.length) {
+    pick.innerHTML = `<span class="muted">Brak pracowników.</span> <button class="btn primary" data-goto="prac">Dodaj pierwszego pracownika</button>`;
+    $("#monthInfo").innerHTML = ""; $("#stats").innerHTML = ""; $("#karta tbody").innerHTML = ""; $("#karta tfoot").innerHTML = ""; $("#legend").innerHTML = "";
+    return;
+  }
+  const emp = curEmp(); empId = emp.id;
+  pick.innerHTML = S.employees.map(e => {
+    const bad = monthCalc(e, cur.y, cur.m).issues.some(i => i.level === "crit");
+    return `<button data-emp="${esc(e.id)}" aria-pressed="${e.id === emp.id}">${esc(e.name || "Bez nazwiska")}${bad ? '<span class="dot" title="Są naruszenia"></span>' : ""}</button>`;
+  }).join("");
+  const W = wymiarFull(cur.y, cur.m), H = holidays(cur.y);
+  const hols = Object.keys(H).filter(k => k.startsWith(`${cur.y}-${pad(cur.m)}-`)).sort().map(k => `${+k.slice(8)} ${MONTHS_GEN[cur.m - 1]} (${H[k]})`);
+  $("#monthInfo").innerHTML = `<span>Wymiar pełnego etatu: <b>${W.min / 60} h</b> · ${W.days} dni</span><span>Etat: <b>${esc(etatLabel(emp.etat))}</b></span><span>Pora nocna: <b>${pad(S.settings.nightStart)}:00–${pad((S.settings.nightStart + 8) % 24)}:00</b></span>${hols.length ? `<span>Święta: ${esc(hols.join(", "))}</span>` : ""}`;
+  const tb = $("#karta tbody");
+  tb.innerHTML = Array.from({ length: daysIn(cur.y, cur.m) }, (_, i) => {
+    const d = i + 1, k = iso(cur.y, cur.m, d), w = dow(cur.y, cur.m, d), hol = H[k];
+    const en = empEntries(emp.id)[k] || { t: "", od: "", do: "", p: 0 };
+    const cls = hol ? "hol" : (w === 0 || w === 6) ? "wkd" : "";
+    const opts = `<option value="">—</option>` + TYPES.map(t => `<option value="${t[0]}"${en.t === t[0] ? " selected" : ""}>${t[0]} · ${esc(t[1])}</option>`).join("");
+    const dis = en.t === "P" ? "" : " disabled";
+    return `<tr data-k="${k}" class="${cls}">
+      <td class="day"><span class="d">${d}</span><span class="w">${WD[w]}</span>${hol ? `<span class="h">${esc(hol)}</span>` : ""}</td>
+      <td><select class="type" data-f="t" aria-label="Rodzaj dnia ${d}"${readOnlyAttr()}>${opts}</select></td>
+      <td><input type="time" data-f="od" value="${esc(en.od)}" aria-label="Od, dzień ${d}"${dis}${readOnlyAttr()}></td>
+      <td><input type="time" data-f="do" value="${esc(en.do)}" aria-label="Do, dzień ${d}"${dis}${readOnlyAttr()}></td>
+      <td class="n"><input class="min" type="number" min="0" step="5" data-f="p" value="${en.p || ""}" placeholder="0" aria-label="Przerwa w minutach, dzień ${d}"${dis}${readOnlyAttr()}></td>
+      <td class="n c-w"></td><td class="n c-n"></td><td class="n c-50"></td><td class="n c-100"></td><td class="flags"></td></tr>`;
+  }).join("");
+  $("#legend").innerHTML = TYPES.map(t => `<div><b>${t[0]}</b>${esc(t[1])}${t[2] ? ' <span class="muted small">· obniża wymiar</span>' : ""}</div>`).join("");
+  refreshKarta();
+}
+const readOnlyAttr = () => "";
+function etatLabel(e) { e = Number(e); const m = { 1: "pełny", 0.75: "3/4", 0.5: "1/2", 0.25: "1/4" }; return m[e] || String(e).replace(".", ","); }
+function cell(td, min, cls) { td.textContent = min ? fmt(min) : "–"; td.className = "n " + td.className.split(" ").filter(c => c.startsWith("c-")).join(" ") + (min ? " " + cls : " zero"); }
+
+function refreshKarta() {
+  if (!S.employees.length) return;
+  const emp = curEmp(), t = monthCalc(emp, cur.y, cur.m);
+  const rows = $("#karta tbody").rows;
+  t.days.forEach((x, i) => {
+    const tr = rows[i]; if (!tr) return;
+    cell(tr.querySelector(".c-w"), x.c.worked, "");
+    cell(tr.querySelector(".c-n"), x.c.night, "nt");
+    cell(tr.querySelector(".c-50"), x.c.ot50, "o50");
+    cell(tr.querySelector(".c-100"), x.c.ot100, "o100");
+    const fl = (t.dayIssues[x.k] || []).map(f => pill(f.level, f.text));
+    if (x.en && x.en.t && x.en.t !== "P") fl.unshift(`<span class="muted">${esc(TYPE_NAME[x.en.t])}</span>`);
+    tr.querySelector(".flags").innerHTML = fl.join(" ");
+    const isP = x.en && x.en.t === "P";
+    tr.querySelectorAll("input").forEach(inp => inp.disabled = !isP);
+  });
+  $("#karta tfoot").innerHTML = `<tr><td colspan="5">Razem · ${t.workDays} dni pracy${t.absDays ? `, ${t.absDays} dni nieobecności` : ""}</td>
+    <td class="n">${fmt(t.worked)}</td><td class="n">${fmt(t.night)}</td><td class="n">${fmt(t.ot50)}</td><td class="n">${fmt(t.ot100)}</td><td class="small">dobowe; średniotygodniowe w podsumowaniu</td></tr>`;
+  const saldoCls = t.saldo < 0 ? "warn" : t.saldo > 0 ? "crit" : "ok";
+  const crit = t.issues.filter(i => i.level === "crit").length, warn = t.issues.length - crit;
+  $("#stats").innerHTML = [
+    stat("Do przepracowania", fmt(t.target), t.absMin ? `wymiar ${fmt(t.wymiar)} − nieob. ${fmt(t.absMin)}` : `wymiar ${fmt(t.wymiar)}`),
+    stat("Przepracowano", fmt(t.worked), `${t.workDays} dni`),
+    stat("Nadgodziny 50%", fmt(t.ot50), "dobowe", t.ot50 ? "warn" : ""),
+    stat("Nadgodziny 100%", fmt(t.ot100Total), `dobowe ${fmt(t.ot100)} + średniotyg. ${fmt(t.otAvg)}`, t.ot100Total ? "crit" : ""),
+    Number(emp.etat) < 1 ? stat("Ponadwymiarowe", fmt(t.ponad), "niepełny etat", t.ponad ? "warn" : "") : "",
+    stat("Pora nocna", fmt(t.night), t.payNight ? `dodatek ok. ${zl(t.payNight)}` : "", t.night ? "night" : ""),
+    stat("Saldo", (t.saldo > 0 ? "+" : "") + fmt(t.saldo), t.saldo < 0 ? "niedopracowanie" : t.saldo > 0 ? "ponad wymiar" : "zgodnie z wymiarem", saldoCls),
+    stat("Nadgodziny w roku", fmt(t.ytd), "limit 150 h", t.ytd > 150 * 60 ? "crit" : t.ytd > 130 * 60 ? "warn" : ""),
+    stat("Uwagi", String(t.issues.length), crit ? `${crit} naruszeń, ${warn} do sprawdzenia` : warn ? `${warn} do sprawdzenia` : "brak", crit ? "crit" : warn ? "warn" : "ok")
+  ].join("");
+  // kropki naruszeń przy pracownikach
+  document.querySelectorAll("#empPick button").forEach(b => {
+    const e = S.employees.find(x => x.id === b.dataset.emp); if (!e) return;
+    const bad = monthCalc(e, cur.y, cur.m).issues.some(i => i.level === "crit"), dot = b.querySelector(".dot");
+    if (bad && !dot) b.insertAdjacentHTML("beforeend", '<span class="dot" title="Są naruszenia"></span>'); else if (!bad && dot) dot.remove();
+  });
+}
+function stat(k, v, s, cls = "") { return `<div class="stat ${cls}"><span class="k">${esc(k)}</span><span class="v">${esc(v)}</span><span class="s">${esc(s)}</span></div>`; }
+
+const ZCOLS = [
+  ["Pracownik", r => r.e.name, r => r.e.name], ["Etat", r => etatLabel(r.e.etat), r => String(r.e.etat).replace(".", ",")],
+  ["Wymiar", r => fmt(r.t.wymiar), r => dec(r.t.wymiar), 1], ["Nieobecności", r => fmt(r.t.absMin), r => dec(r.t.absMin), 1],
+  ["Do przepr.", r => fmt(r.t.target), r => dec(r.t.target), 1], ["Przepracowano", r => fmt(r.t.worked), r => dec(r.t.worked), 1],
+  ["Nocne", r => fmt(r.t.night), r => dec(r.t.night), 1], ["Nadg. 50%", r => fmt(r.t.ot50), r => dec(r.t.ot50), 1],
+  ["Nadg. 100%", r => fmt(r.t.ot100Total), r => dec(r.t.ot100Total), 1], ["Ponadwym.", r => fmt(r.t.ponad), r => dec(r.t.ponad), 1],
+  ["Niedz./święta", r => fmt(r.t.sunHol), r => dec(r.t.sunHol), 1], ["Saldo", r => fmt(r.t.saldo), r => dec(r.t.saldo), 1],
+  ["Nadg. w roku", r => fmt(r.t.ytd), r => dec(r.t.ytd), 1],
+  ["Wynagr. za nadg.", r => r.t.payOT ? zl(r.t.payOT) : "–", r => r.t.payOT.toFixed(2).replace(".", ","), 1],
+  ["Dodatek nocny", r => r.t.payNight ? zl(r.t.payNight) : "–", r => r.t.payNight.toFixed(2).replace(".", ","), 1]
+];
+function zestRows() { return S.employees.map(e => ({ e, t: monthCalc(e, cur.y, cur.m) })); }
+function renderZest() {
+  $("#zestTitle").textContent = `Zestawienie: ${MONTHS[cur.m - 1]} ${cur.y}`;
+  const rows = zestRows();
+  $("#zest thead").innerHTML = `<tr>${ZCOLS.map(c => `<th${c[3] ? ' class="n"' : ""}>${esc(c[0])}</th>`).join("")}<th>Uwagi</th></tr>`;
+  $("#zest tbody").innerHTML = rows.length ? rows.map(r => {
+    const crit = r.t.issues.filter(i => i.level === "crit").length, warn = r.t.issues.length - crit;
+    return `<tr>${ZCOLS.map((c, i) => `<td${c[3] ? ' class="n"' : ""}>${i === 0 ? `<button class="btn" data-open="${esc(r.e.id)}" style="padding:3px 9px">${esc(c[1](r))}</button>` : esc(c[1](r))}</td>`).join("")}<td>${crit ? pill("crit", crit + " naruszeń") : ""}${warn ? pill("warn", warn + " do sprawdzenia") : ""}${!crit && !warn ? pill("ok", "OK") : ""}</td></tr>`;
+  }).join("") : `<tr><td colspan="${ZCOLS.length + 1}" class="muted">Dodaj pracowników w zakładce Pracownicy.</td></tr>`;
+  if (rows.length) {
+    const sum = f => rows.reduce((a, r) => a + f(r.t), 0);
+    $("#zest tfoot").innerHTML = `<tr><td colspan="5">Razem</td><td class="n">${fmt(sum(t => t.worked))}</td><td class="n">${fmt(sum(t => t.night))}</td><td class="n">${fmt(sum(t => t.ot50))}</td><td class="n">${fmt(sum(t => t.ot100Total))}</td><td class="n">${fmt(sum(t => t.ponad))}</td><td class="n">${fmt(sum(t => t.sunHol))}</td><td></td><td></td><td class="n">${zl(sum(t => t.payOT))}</td><td class="n">${zl(sum(t => t.payNight))}</td><td></td></tr>`;
+  } else $("#zest tfoot").innerHTML = "";
+  const iss = [];
+  rows.forEach(r => r.t.issues.forEach(i => iss.push({ ...i, name: r.e.name })));
+  iss.sort((a, b) => (a.level === b.level ? 0 : a.level === "crit" ? -1 : 1));
+  $("#issues").innerHTML = iss.length ? iss.map(i => `<li>${pill(i.level, i.level === "crit" ? "Naruszenie" : "Sprawdź")} <b>${esc(i.name)}</b>${i.k ? `, ${+i.k.slice(8)}.${i.k.slice(5, 7)}` : ""}: ${esc(i.text)}</li>`).join("") : `<li class="muted" style="list-style:none;margin-left:-1.1em">Brak uwag w tym miesiącu.</li>`;
+}
+function tableText(sep) {
+  const rows = zestRows();
+  const q = v => sep === ";" && /[;"\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
+  const head = ZCOLS.map(c => c[0] + (c[3] && !/Wynagr|Dodatek/.test(c[0]) ? " [h]" : c[3] ? " [zł]" : "")).concat(["Uwagi"]);
+  const body = rows.map(r => ZCOLS.map(c => q(String(c[2](r)))).concat([q(r.t.issues.map(i => (i.k ? `${+i.k.slice(8)}.${i.k.slice(5, 7)} ` : "") + i.text).join(" | "))]).join(sep));
+  return [head.map(q).join(sep), ...body].join("\r\n");
+}
+
+function renderPrac() {
+  $("#empList").innerHTML = S.employees.length ? S.employees.map(e => `<div class="emp-row" data-id="${esc(e.id)}">
+    <label class="field wide">Imię i nazwisko<input data-e="name" value="${esc(e.name)}"></label>
+    <label class="field wide">Stanowisko<input data-e="position" value="${esc(e.position)}"></label>
+    <label class="field">Etat<select data-e="etat">${[1, 0.875, 0.75, 0.5, 0.25].map(v => `<option value="${v}"${Number(e.etat) === v ? " selected" : ""}>${v === 0.875 ? "7/8" : etatLabel(v)}</option>`).join("")}</select></label>
+    <label class="field">Rozpoczęcie pracy<input type="time" data-e="start" value="${esc(e.start)}"></label>
+    <label class="field">Zasadnicze (zł)<input type="number" min="0" step="10" data-e="salary" value="${e.salary || ""}"></label>
+    <button class="btn danger" data-del="${esc(e.id)}">Usuń</button>
+  </div>`).join("") : `<p class="muted">Nie ma jeszcze pracowników. Dodaj pierwszego przyciskiem powyżej.</p>`;
+}
+function renderUst() {
+  $("#setNight").innerHTML = [21, 22, 23].map(h => `<option value="${h}"${S.settings.nightStart === h ? " selected" : ""}>${h}:00–${pad((h + 8) % 24)}:00</option>`).join("");
+  $("#setWage").value = S.settings.minWage || "";
+}
+function render() {
+  renderHeader();
+  if (tab === "karta") renderKarta();
+  if (tab === "zest") renderZest();
+  if (tab === "prac") renderPrac();
+  if (tab === "ust") renderUst();
+}
+
+/* ---------- zdarzenia ---------- */
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.tab) { tab = b.dataset.tab; try { localStorage.setItem("ecp-tab", tab); } catch (x) {} render(); return; }
+  if (b.dataset.goto) { tab = b.dataset.goto; render(); return; }
+  if (b.dataset.emp) { empId = b.dataset.emp; renderKarta(); return; }
+  if (b.dataset.open) { empId = b.dataset.open; tab = "karta"; render(); return; }
+  if (b.dataset.del) { armed(b, () => { S.employees = S.employees.filter(x => x.id !== b.dataset.del); delete S.entries[b.dataset.del]; changed(); renderPrac(); toast("Usunięto pracownika"); }); return; }
+  switch (b.id) {
+    case "prevM": cur.m--; if (cur.m < 1) { cur.m = 12; cur.y--; } render(); break;
+    case "nextM": cur.m++; if (cur.m > 12) { cur.m = 1; cur.y++; } render(); break;
+    case "btnSave": save(); break;
+    case "addEmp": { const id = "e" + Date.now().toString(36); S.employees.push({ id, name: "", position: "", etat: 1, start: "08:00", salary: 0 }); changed(); renderPrac(); const inp = document.querySelector(`.emp-row[data-id="${id}"] input`); inp && inp.focus(); break; }
+    case "fillMonth": {
+      const emp = curEmp(); if (!emp) break; const E = empEntries(emp.id); let n = 0;
+      const len = Math.round(480 * (Number(emp.etat) || 1)), s = toMin(emp.start || "08:00");
+      for (let d = 1; d <= daysIn(cur.y, cur.m); d++) { const k = iso(cur.y, cur.m, d); if (isWorkday(cur.y, cur.m, d) && !E[k]) { const en = (s + len) % 1440; E[k] = { t: "P", od: emp.start || "08:00", do: `${pad(Math.floor(en / 60))}:${pad(en % 60)}`, p: 0 }; n++; } }
+      changed(); renderKarta(); toast(n ? `Wypełniono ${n} dni` : "Wszystkie dni robocze są już wypełnione"); break;
+    }
+    case "clearMonth": armed(b, () => { const emp = curEmp(); const E = empEntries(emp.id); Object.keys(E).forEach(k => { if (k.startsWith(`${cur.y}-${pad(cur.m)}-`)) delete E[k]; }); changed(); renderKarta(); toast("Wyczyszczono miesiąc"); }); break;
+    case "clearSample": armed(b, () => { S.employees = []; S.entries = {}; S.sample = false; changed(); const now = new Date(); cur = { y: now.getFullYear(), m: now.getMonth() + 1 }; tab = "prac"; render(); toast("Usunięto dane przykładowe. Dodaj pracowników i zapisz."); }); break;
+    case "dlCsv": downloadCsv(); break;
+    case "copyTsv": copyTsv(); break;
+  }
+});
+function armed(b, fn) {
+  if (b.classList.contains("armed")) { b.classList.remove("armed"); fn(); return; }
+  const old = b.textContent; b.classList.add("armed"); b.textContent = "Kliknij ponownie, aby potwierdzić";
+  setTimeout(() => { if (b.isConnected) { b.classList.remove("armed"); b.textContent = old; } }, 3500);
+}
+document.addEventListener("change", e => {
+  const el = e.target;
+  const tr = el.closest("#karta tbody tr");
+  if (tr && el.dataset.f) {
+    const E = empEntries(curEmp().id), k = tr.dataset.k;
+    const en = E[k] || { t: "", od: "", do: "", p: 0 };
+    if (el.dataset.f === "t") {
+      en.t = el.value;
+      if (en.t === "P" && !en.od) { const emp = curEmp(), s = toMin(emp.start || "08:00"), en2 = (s + Math.round(480 * (Number(emp.etat) || 1))) % 1440; en.od = emp.start || "08:00"; en.do = `${pad(Math.floor(en2 / 60))}:${pad(en2 % 60)}`; tr.querySelector('[data-f="od"]').value = en.od; tr.querySelector('[data-f="do"]').value = en.do; }
+    } else if (el.dataset.f === "p") en.p = Math.max(0, Number(el.value) || 0);
+    else en[el.dataset.f] = el.value;
+    if (!en.t) delete E[k]; else E[k] = en;
+    changed(); refreshKarta(); return;
+  }
+  const row = el.closest(".emp-row");
+  if (row && el.dataset.e) {
+    const emp = S.employees.find(x => x.id === row.dataset.id); if (!emp) return;
+    const f = el.dataset.e; emp[f] = f === "etat" || f === "salary" ? Number(el.value) || 0 : el.value;
+    changed(); return;
+  }
+  if (el.id === "setNight") { S.settings.nightStart = Number(el.value); changed(); return; }
+  if (el.id === "setWage") { S.settings.minWage = Number(el.value) || 0; changed(); return; }
+});
+async function downloadCsv() {
+  const name = `ewidencja-${cur.y}-${pad(cur.m)}.csv`, data = "﻿" + tableText(";");
+  if (!downloadsNs) { showCopy(tableText("\t")); toast("Pobieranie niedostępne w tym widoku, skopiuj tabelę"); return; }
+  try { await downloadsNs.save({ filename: name, data }); toast("Zapisano plik " + name); }
+  catch (e) { if (e && e.code === "declined") return; showCopy(tableText("\t")); toast("Nie udało się pobrać, skopiuj tabelę poniżej"); }
+}
+function showCopy(txt) { const box = $("#copyBox"); box.value = txt; box.hidden = false; box.focus(); box.select(); }
+async function copyTsv() {
+  const txt = tableText("\t");
+  try { await navigator.clipboard.writeText(txt); toast("Skopiowano. Wklej w Excelu (Ctrl+V)"); }
+  catch (e) { showCopy(txt); toast("Zaznaczono tabelę, skopiuj Ctrl+C"); }
+}
+
+/* ---------- start ---------- */
+function latestMonthWithData() {
+  let best = null;
+  Object.values(S.entries).forEach(E => Object.keys(E).forEach(k => { const v = k.slice(0, 7); if (!best || v > best) best = v; }));
+  return best;
+}
+async function boot() {
+  let data = null;
+  try { const r = await fetch("data.json", { cache: "no-store" }); if (r.ok) data = await r.json(); } catch (e) {}
+  S = data && data.employees ? data : JSON.parse(JSON.stringify(SEED));
+  let restored = false;
+  try { const d = sessionStorage.getItem("ecp-draft"); if (d) { S = JSON.parse(d); restored = true; } } catch (e) {}
+  S.settings ||= {}; S.settings.nightStart ??= 22; S.settings.minWage ??= 4806; S.entries ||= {}; S.employees ||= [];
+  const now = new Date(), nowKey = `${now.getFullYear()}-${pad(now.getMonth() + 1)}`;
+  const hasNow = Object.values(S.entries).some(E => Object.keys(E).some(k => k.startsWith(nowKey)));
+  const lm = latestMonthWithData();
+  if (hasNow || !lm) cur = { y: now.getFullYear(), m: now.getMonth() + 1 };
+  else cur = { y: +lm.slice(0, 4), m: +lm.slice(5, 7) };
+  try { const t = localStorage.getItem("ecp-tab"); if (t && ["karta", "zest", "prac", "ust"].includes(t)) tab = t; } catch (e) {}
+  render(); setDirty(restored);
+  if (restored) toast("Przywrócono niezapisane zmiany");
+  if (window.claude && window.claude.use) {
+    window.claude.use("artifact").then(a => { artifactNs = a; if (!a) readOnly = true; setDirty(dirty); }).catch(() => { readOnly = true; setDirty(dirty); });
+    window.claude.use("downloads").then(d => { downloadsNs = d; }).catch(() => {});
+  } else { readOnly = true; setDirty(dirty); }
+}
+window.addEventListener("beforeunload", e => { if (dirty && !readOnly) { e.preventDefault(); } });
+boot();
+})();
+</script>
