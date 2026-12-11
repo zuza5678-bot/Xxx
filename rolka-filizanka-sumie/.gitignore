@@ -1,0 +1,6 @@
+parts/
+stills/
+__pycache__/
+video.mp4
+list.txt
+*.wav
