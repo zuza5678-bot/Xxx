@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8">
+<title>Droga do HR managera</title>
+<meta name="claude:search" content="Aplikacja do planowania kariery w HR: samoocena dziesięciu kompetencji, plan celów z krokami i terminami, dziennik sukcesów, lista rekrutacji i przygotowanie do rozmowy. Użytkownik ocenia się, dostaje plan dopasowany do daty i godzin w tygodniu, a potem odhacza kroki. Biały układ z niebieskimi schodami postępu. Career goal tracker, plan rozwoju, HR manager roadmap.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#eef3f5);--mut:light-dark(#53606a,#a3b3bc);--pale:light-dark(#e3ecf0,#1b2a32);--line:light-dark(#c3d0d7,#354852);--slate:light-dark(#2e6f8e,#6db3d3);--deep:light-dark(#1f556f,#173d50);--red:light-dark(#d5110a,#ff6f61);--onred:light-dark(#fff,#1c0907)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+.band{padding-inline:max(16px,calc((100vw - 1240px)/2),4vw)}
+h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:26px}h3{font-size:17px;font-weight:600;line-height:1.35;margin:0}
+p{margin:0;max-width:68ch}ul{list-style:none;margin:0;padding:0}
+.mut{color:var(--mut)}.sm{font-size:14px}.late{color:var(--red);font-weight:600}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:4px;background:var(--bg);font-weight:500}
+button:hover{border-color:var(--ink)}button.pri{background:var(--red);border-color:var(--red);color:var(--onred)}
+button.txt{border-color:transparent;background:none;color:var(--slate);padding-inline:8px}button.txt:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--slate);outline-offset:2px}
+input:not([type=checkbox],[type=radio]),select,textarea{width:100%;min-height:44px;padding:9px 11px;border:1px solid var(--line);border-radius:4px;background:var(--bg)}
+textarea{min-height:92px;resize:vertical;display:block}
+label.f{display:grid;gap:5px;font-weight:500;font-size:15px}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--slate);margin:0;flex:none}
+header{border-bottom:1px solid var(--line);position:relative}
+header:before{content:"";display:block;width:56px;height:14px;background:var(--red)}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px;padding-top:10px}
+.brand{font:600 20px/1.2 "Source Serif 4",Georgia,serif}#stat{margin-left:auto;font-size:14px;color:var(--mut)}
+nav{display:flex;overflow-x:auto;width:100%;margin-left:-12px;scrollbar-width:none}
+nav a{flex:none;padding:11px 12px;color:var(--mut);text-decoration:none;font-weight:500;border-bottom:3px solid transparent}
+nav a[aria-current]{color:var(--ink);border-color:var(--red)}nav a:hover{color:var(--ink)}
+main{padding-block:clamp(24px,4vw,44px) 72px;display:grid;gap:clamp(28px,4vw,44px);grid-template-columns:minmax(0,1fr)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.sb{justify-content:space-between}
+.stack2{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.hero{background:var(--deep);color:#fff;margin-top:calc(-1*clamp(24px,4vw,44px));padding-block:clamp(24px,4vw,44px) 0;margin-inline:calc(50% - 50vw);padding-inline:max(16px,calc((100vw - 1240px)/2),4vw)}
+.hero .mut{color:#cfe1ea}
+.stairs{display:flex;align-items:flex-end;gap:3px;height:clamp(170px,30vw,300px);margin-top:20px}
+.stairs button{flex:1;padding:0;border:0;border-radius:3px 3px 0 0;min-height:0;background:#ffffff2e;position:relative;overflow:hidden}
+.stairs button:hover{background:#ffffff4d}.stairs i{position:absolute;inset:auto 0 0;background:#fff}
+.stairs .now i{background:#ff6f61}.stairs .now{box-shadow:0 -5px 0 #ff6f61}
+.stairs button:focus-visible{outline-color:#fff;outline-offset:-3px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;border-bottom:1px solid var(--line);padding-bottom:24px}
+.facts b{display:block;font:600 clamp(26px,4.6vw,42px)/1.1 "Source Serif 4",Georgia,serif}
+.cols{display:grid;gap:36px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.cols{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}.side{position:sticky;top:20px;align-self:start}}
+.panel{background:var(--pale);padding:20px;display:grid;gap:12px}
+.st{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:4px 12px;padding:11px 0;border-top:1px solid var(--line);align-items:start}
+.st label{cursor:pointer}.st.ok label{color:var(--mut);text-decoration:line-through}
+.st time{font-size:14px;white-space:nowrap;padding-top:2px}
+.goal{border-top:2px solid var(--ink);padding:14px 0 6px;scroll-margin-top:16px}
+.goal summary{cursor:pointer;display:grid;gap:7px;list-style:none;padding-bottom:10px}.goal summary::-webkit-details-marker{display:none}
+.bar{height:8px;background:var(--pale);display:block}.bar i{display:block;height:100%;background:var(--slate)}
+.filters{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:16px 0;display:grid;gap:10px 28px;grid-template-columns:minmax(0,1fr)}
+legend{float:left;font-weight:600;padding:0;font-size:17px}
+@media(min-width:680px){fieldset{grid-template-columns:minmax(0,1fr) minmax(0,320px)}}
+.lv{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+.lv label{position:relative;height:44px;display:grid;place-items:center;background:var(--pale);font-weight:600;cursor:pointer;border-bottom:4px solid transparent}
+.lv input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;margin:0}
+.lv .on{background:var(--slate);color:light-dark(#fff,#0c171c)}.lv .tg{border-color:var(--red)}.lv label:focus-within{outline:3px solid var(--ink);outline-offset:2px}
+.card{border-top:1px solid var(--line);padding:16px 0;display:grid;gap:8px}
+.pre{white-space:pre-wrap;overflow-wrap:anywhere}
+dialog{border:0;padding:0;width:min(680px,calc(100vw - 24px));max-height:calc(100dvh - 32px);background:var(--bg);color:var(--ink);border-top:12px solid var(--red)}
+dialog::backdrop{background:#0b1418a6}dialog form{padding:20px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.two{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.sr{display:grid;gap:6px;grid-template-columns:minmax(0,1fr) 72px;padding-bottom:12px;border-bottom:1px solid var(--line)}.sr>:first-child{grid-column:1/-1}
+.sr .row{grid-column:1/-1;flex-wrap:nowrap}
+#toast{position:fixed;left:50%;bottom:20px;translate:-50% 0;background:var(--ink);color:var(--bg);padding:10px 16px;display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 24px);z-index:9;border-radius:4px}
+#toast[hidden]{display:none}#toast button{background:none;color:inherit;border-color:currentColor}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+</style></head><body>
+<header class="band"><div class="top"><span class="brand">Droga do HR managera</span><span id="stat" role="status"></span><nav id="nav" aria-label="Widoki" hidden></nav></div></header>
+<main class="band" id="app"><h1>Wczytuję Twój plan…</h1></main>
+<dialog id="dlg" aria-labelledby="dt"></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+{
+/* ---------- Treść: kompetencje, szablony celów, pytania ---------- */
+const LV=['','Dopiero zaczynam','Pomagam innym','Robię samodzielnie','Prowadzę i doradzam','Odpowiadam za całość'];
+// [klucz, nazwa, opis, poziom docelowy]
+const AREAS=[
+['prawo','Prawo pracy i kadry','Kodeks pracy, czas pracy, dokumentacja, ZUS, kontrola PIP.',4],
+['ludzie','Kierowanie zespołem','Delegowanie, informacja zwrotna, rozliczanie z efektów.',4],
+['biznes','Partnerstwo z biznesem','Rozumiesz, na czym firma zarabia, i doradzasz dyrektorom.',4],
+['budzet','Budżet i wynagrodzenia','Koszty osobowe, siatka płac, premie, uzasadnienie wydatków.',4],
+['dane','Wskaźniki HR','Rotacja, absencja, czas i koszt rekrutacji, raport dla zarządu.',4],
+['relacje','Relacje pracownicze','Konflikty, skargi, przedstawiciele pracowników, trudne rozmowy.',4],
+['zmiana','Strategia i zmiana','Plan HR na rok, reorganizacje, wdrażanie nowych zasad.',4],
+['rekr','Rekrutacja i wdrożenie','Planowanie obsady, rozmowy ustrukturyzowane, pierwsze 90 dni.',4],
+['rozwoj','Rozwój i ocena','Rozmowy rozwojowe, szkolenia, następcy na kluczowe stanowiska.',4],
+['ang','Angielski w HR','Rozmowa rekrutacyjna, raport i spotkanie z centralą.',3]];
+const MK=['marka','Kandydatura','CV, LinkedIn, rozmowa o awansie i aplikowanie.'];
+const an=k=>k==='marka'?MK[1]:(AREAS.find(a=>a[0]===k)||[,'Inne'])[1];
+// k: klucz, a: obszar, t: cel, m: po czym poznasz, że gotowe, s: [krok, godziny]
+const LIB=[
+{k:'cv',a:'marka',t:'Przygotuj CV i profil pod rolę HR managera',m:'CV z co najmniej 5 wynikami w liczbach i spójny profil LinkedIn.',s:[['Zbierz 10 ogłoszeń na HR managera i wypisz powtarzające się wymagania',2],['Zamień obowiązki w CV na wyniki: liczby, skala, efekt',4],['Uzupełnij LinkedIn: nagłówek, podsumowanie, projekty',2],['Poproś 2 osoby z branży o uwagi do CV',1]]},
+{k:'awans',a:'marka',t:'Przeprowadź z przełożonym rozmowę o awansie',m:'Ustalone na piśmie warunki awansu i data ich sprawdzenia.',s:[['Spisz zadania, które już wykonujesz na poziomie managera',1],['Przygotuj propozycję zakresu roli i korzyści dla firmy',3],['Umów i odbądź rozmowę',1],['Potwierdź ustalenia mailem i wpisz termin sprawdzenia',1]]},
+{k:'siec',a:'marka',t:'Zbuduj sieć kontaktów w HR',m:'10 rozmów z osobami z branży, w tym 3 z HR managerami.',s:[['Wypisz 20 osób, które warto poznać lub odświeżyć kontakt',1],['Odbądź 3 rozmowy z HR managerami o ich pracy',3],['Weź udział w konferencji lub spotkaniu branżowym',6],['Opublikuj 4 merytoryczne wpisy na LinkedIn',4]]},
+{k:'audyt',a:'prawo',t:'Przeprowadź audyt zgodności kadrowej',m:'Raport z listą ryzyk, właścicielami i terminami, omówiony z przełożonym.',s:[['Sprawdź próbę akt osobowych: części A–E, kompletność i okresy przechowywania',4],['Zweryfikuj umowy oraz informacje o warunkach zatrudnienia',4],['Sprawdź ewidencję czasu pracy, nadgodziny i odpoczynki',4],['Porównaj regulaminy pracy i wynagradzania z aktualnymi przepisami',4],['Napisz raport z ryzykami i planem naprawczym',4]]},
+{k:'jawnosc',a:'prawo',t:'Przygotuj firmę na jawność wynagrodzeń',m:'Opisane kategorie stanowisk, policzona luka płacowa i zatwierdzony plan działań.',s:[['Sprawdź aktualny stan przepisów wdrażających dyrektywę 2023/970',2],['Popraw ogłoszenia: widełki i neutralne nazwy stanowisk',2],['Zwartościuj stanowiska według jednolitych kryteriów',8],['Policz lukę płacową w kategoriach i opisz przyczyny',5],['Przedstaw zarządowi plan i koszt wyrównań',3]]},
+{k:'projekt',a:'ludzie',t:'Poprowadź projekt z zespołem',m:'Projekt zakończony w terminie, a co najmniej 3 osoby ocenią Twoje prowadzenie.',s:[['Uzgodnij z przełożonym projekt, cel i swoje uprawnienia',2],['Rozdziel role i zadania, ustal rytm spotkań',2],['Prowadź cotygodniowe spotkania i rozliczaj ustalenia',8],['Zbierz informację zwrotną o swoim stylu prowadzenia',2],['Podsumuj efekt i wnioski na jednej stronie',2]]},
+{k:'mentor',a:'ludzie',t:'Wprowadź młodszą osobę w samodzielną pracę',m:'Osoba samodzielnie prowadzi przekazany proces przez miesiąc.',s:[['Wybierz proces do przekazania i opisz oczekiwany wynik',2],['Prowadź rozmowy 1:1 co dwa tygodnie przez 2 miesiące',4],['Udziel informacji zwrotnej na konkretnych przykładach',2],['Przekaż odpowiedzialność i sprawdź po miesiącu',2]]},
+{k:'poznaj',a:'biznes',t:'Poznaj firmę oczami dyrektora operacyjnego',m:'Mapa 3 problemów biznesowych i propozycja HR dla każdego.',s:[['Spędź dzień w operacjach lub sprzedaży i zanotuj obserwacje',8],['Porozmawiaj z 3 kierownikami o tym, co blokuje ich wyniki',3],['Przeczytaj wyniki finansowe i cele firmy na rok',2],['Opisz 3 problemy i propozycje rozwiązań',3]]},
+{k:'case',a:'biznes',t:'Przekonaj zarząd do jednej inicjatywy HR',m:'Decyzja zarządu na podstawie Twojego uzasadnienia biznesowego.',s:[['Wybierz problem z mierzalnym kosztem',1],['Policz koszt braku działania i koszt rozwiązania',4],['Przygotuj 2 warianty i rekomendację na 1 stronie',3],['Przedstaw i obroń propozycję',2]]},
+{k:'budzet1',a:'budzet',t:'Zbuduj budżet kosztów osobowych',m:'Arkusz na 12 miesięcy z pełnym kosztem pracodawcy, sprawdzony przez finanse.',s:[['Poznaj z działem finansów układ budżetu i terminy',2],['Zestaw etaty, płace, premie i składki pracodawcy',5],['Dodaj podwyżki, rotację, szkolenia i rekrutacje',4],['Przygotuj wariant ostrożny i rozwojowy',3],['Porównaj plan z wykonaniem po pierwszym miesiącu',2]]},
+{k:'place',a:'budzet',t:'Opracuj siatkę wynagrodzeń',m:'Przedziały płac dla kategorii stanowisk i zasady przyznawania podwyżek.',s:[['Pogrupuj stanowiska według wartości pracy',4],['Zbierz dane rynkowe z co najmniej 2 źródeł',3],['Wyznacz przedziały i wskaż osoby poza nimi',4],['Opisz zasady podwyżek i policz koszt zmian',4]]},
+{k:'kpi',a:'dane',t:'Uruchom miesięczny raport wskaźników HR',m:'Trzy kolejne miesiące raportu omówione z kierownictwem.',s:[['Zdefiniuj 6 wskaźników i jeden sposób ich liczenia',2],['Zbierz dane z ostatnich 12 miesięcy',4],['Zbuduj raport z trendem i krótkim komentarzem',5],['Omów raport z kierownikami i popraw go',2],['Wydaj raport przez 3 kolejne miesiące',4]]},
+{k:'rotacja',a:'dane',t:'Znajdź przyczyny rotacji i policz jej koszt',m:'Trzy główne przyczyny z danymi i zatwierdzone działanie dla każdej.',s:[['Podziel odejścia według działu, stażu i powodu',3],['Porozmawiaj z 5 osobami, które odeszły lub zostały',4],['Oszacuj koszt zastąpienia jednej osoby',2],['Zaproponuj działania i termin pomiaru efektu',3]]},
+{k:'konflikt',a:'relacje',t:'Uporządkuj obsługę skarg i konfliktów',m:'Zatwierdzona procedura i przeszkoleni kierownicy.',s:[['Sprawdź procedury przeciw mobbingowi i dyskryminacji oraz zgłoszeń wewnętrznych',3],['Opisz przyjęcie skargi, poufność i skład komisji',4],['Przećwicz rozmowę wyjaśniającą na 2 scenariuszach',2],['Przeszkol kierowników z pierwszej reakcji',4]]},
+{k:'trudne',a:'relacje',t:'Opanuj trudne rozmowy',m:'Pięć przeprowadzonych rozmów z notatką, co zadziałało.',s:[['Przygotuj scenariusze: słabe wyniki, odmowa podwyżki, rozstanie',3],['Przećwicz je z zaufaną osobą',3],['Przeprowadź lub współprowadź 5 rozmów',5],['Spisz wnioski i własną listę kontrolną',1]]},
+{k:'strategia',a:'zmiana',t:'Napisz roczny plan HR',m:'Plan na 2 strony z 4 priorytetami, zaakceptowany przez zarząd lub przełożonego.',s:[['Zbierz cele firmy i ryzyka kadrowe',3],['Wybierz 4 priorytety i mierniki',3],['Dopisz właścicieli, koszty i kwartały',4],['Skonsultuj plan z 3 dyrektorami lub kierownikami',3],['Przedstaw plan i zbierz decyzję',2]]},
+{k:'wdroz',a:'zmiana',t:'Przeprowadź jedną zmianę od początku do końca',m:'Nowa zasada działa 3 miesiące, a jej użycie jest zmierzone.',s:[['Opisz, kogo zmiana dotyczy i co kto traci',2],['Ułóż plan komunikacji dla kierowników i pracowników',3],['Uruchom pilotaż w jednym dziale',6],['Popraw rozwiązanie i wdróż w całej firmie',5],['Zmierz efekt po 3 miesiącach',2]]},
+{k:'rozmowy',a:'rekr',t:'Wprowadź rozmowy ustrukturyzowane',m:'Trzy rekrutacje przeprowadzone z arkuszem oceny.',s:[['Opisz 5 kryteriów dla wybranego stanowiska',2],['Ułóż pytania i skalę ocen',3],['Przeszkol kierowników prowadzących rozmowy',3],['Przeprowadź 3 rekrutacje i porównaj oceny',8]]},
+{k:'onboard',a:'rekr',t:'Zaprojektuj pierwsze 90 dni nowej osoby',m:'Program działa dla 3 nowych osób, a ich opinie są zebrane.',s:[['Zapytaj 5 niedawno zatrudnionych, czego zabrakło',3],['Ułóż plan 30–60–90 dni z zadaniami kierownika',4],['Przygotuj materiały i listy kontrolne',4],['Uruchom program i zbierz opinie',4]]},
+{k:'ocena',a:'rozwoj',t:'Uruchom rozmowy rozwojowe',m:'Rozmowy odbyte w jednym dziale, każda zakończona 2 ustaleniami.',s:[['Ustal cel rozmów i oddziel je od decyzji o podwyżkach',2],['Przygotuj prosty formularz i instrukcję',3],['Przeszkol kierowników',3],['Przeprowadź pilotaż i sprawdź realizację ustaleń',5]]},
+{k:'nastepcy',a:'rozwoj',t:'Przygotuj następców na kluczowe stanowiska',m:'Lista 5 stanowisk z następcą lub planem jego znalezienia.',s:[['Wskaż 5 stanowisk, których nieobsadzenie zatrzyma firmę',2],['Oceń z dyrektorami gotowość kandydatów',4],['Ułóż plan rozwoju dla każdej osoby',4],['Sprawdź postępy po kwartale',2]]},
+{k:'ang1',a:'ang',t:'Poprowadź po angielsku rozmowę i prezentację HR',m:'Odbyta 30-minutowa rozmowa i 10-minutowa prezentacja po angielsku.',s:[['Zbuduj słownik 100 zwrotów HR',4],['Odbądź 10 konwersacji o tematach z pracy',10],['Przygotuj po angielsku opis 3 swoich sukcesów',3],['Poprowadź próbną rozmowę i prezentację',2]]},
+{k:'ang2',a:'ang',t:'Pisz po angielsku raporty i maile HR',m:'Trzy raporty wysłane bez pomocy tłumacza.',s:[['Przygotuj wzory 5 najczęstszych maili',3],['Przetłumacz raport wskaźników i daj go do korekty',4],['Napisz 3 raporty od zera',6]]}];
+const QS=[
+['q1','Dlaczego chce Pani/Pan objąć rolę HR managera właśnie teraz?','Sprawdzają motywację i gotowość. Połącz to, co już robisz, z tym, co chcesz przejąć.'],
+['q2','Proszę opowiedzieć o projekcie HR, który dał firmie mierzalny efekt.','Podaj punkt wyjścia, swoją decyzję i liczbę na końcu.'],
+['q3','Jak wyglądałoby Pani/Pana pierwsze 90 dni?','Najpierw rozmowy i dane, potem 2–3 szybkie poprawki, na końcu plan.'],
+['q4','Rotacja wzrosła o połowę w rok. Od czego Pani/Pan zaczyna?','Pokaż kolejność: dane, przyczyny, koszt, działanie, pomiar.'],
+['q5','Dyrektor chce zwolnić pracownika od ręki. Co Pani/Pan robi?','Oczekują znajomości prawa i spokoju: fakty, ryzyko, warianty, dokumentacja.'],
+['q6','Jak buduje Pani/Pan budżet HR i co tnie jako pierwsze?','Powiedz o pełnym koszcie pracodawcy i o tym, czego nie wolno ciąć.'],
+['q7','Proszę opisać konflikt, który udało się rozwiązać.','Zachowaj poufność. Pokaż wysłuchanie obu stron i trwałe ustalenie.'],
+['q8','Wpływa skarga o mobbing na najlepszego kierownika. Jak Pani/Pan postępuje?','Bezstronność, poufność, ochrona zgłaszającego, komisja, terminy.'],
+['q9','Jak przekonuje Pani/Pan zarząd, który nie widzi wartości w HR?','Mów językiem kosztu, ryzyka i przychodu.'],
+['q10','Jakim jest Pani/Pan szefem? Co powiedziałby zespół?','Podaj przykład zachowania, a nie listę przymiotników.'],
+['q11','Proszę opowiedzieć o decyzji, która okazała się błędem.','Szukają odpowiedzialności i wniosku, który zmienił Twój sposób pracy.'],
+['q12','Jakie są Pani/Pana oczekiwania finansowe?','Przygotuj przedział oparty na danych i zakresie roli.']];
+const APS=['Do wysłania','Wysłane','Rozmowa','Oferta','Zakończone'];
+const VIEWS=[['plan','Plan'],['cele','Cele'],['kompetencje','Kompetencje'],['sukcesy','Sukcesy'],['rekrutacje','Rekrutacje'],['pytania','Rozmowa']];
+
+/* ---------- Pomocnicze ---------- */
+const $=s=>document.querySelector(s),app=$('#app'),dlg=$('#dlg');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const pd=s=>{const[a,b,c]=String(s).split('-').map(Number);return new Date(a,b-1,c)};
+const today=()=>iso(new Date()),add=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return iso(d)};
+const diff=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const fd=(s,y)=>s?pd(s).toLocaleDateString('pl-PL',y?{day:'numeric',month:'long',year:'numeric'}:{day:'numeric',month:'short',year:s.slice(0,4)===today().slice(0,4)?undefined:'numeric'}):'bez terminu';
+const pl=(n,a,b,c)=>n+' '+(n===1?a:n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c);
+const uid=p=>p+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const sum=(a,f)=>a.reduce((x,y)=>x+f(y),0);
+
+/* ---------- Zapis: baza przypisana do osoby, poza Claude localStorage ---------- */
+const docs=new Map(),dirty=new Map(),busy=new Set();let col=null,mode='',ready=false;
+const LS='droga-hr-v1';
+const status=t=>$('#stat').textContent=t;
+function put(id,val){val?docs.set(id,val):docs.delete(id);dirty.set(id,val?clone(val):null);if(mode==='local'){dirty.clear();try{localStorage.setItem(LS,JSON.stringify([...docs]));status('Zapis tylko w tej przeglądarce')}catch{status('Ta przeglądarka nie pozwala zapisać danych')}}else flush(id)}
+async function flush(id){if(busy.has(id)||!dirty.has(id))return;busy.add(id);status('Zapisuję…');const v=dirty.get(id);
+  try{v?await col.doc(id).set(v):await col.doc(id).delete();if(dirty.get(id)===v)dirty.delete(id);busy.delete(id);if(dirty.has(id))return flush(id);if(!dirty.size)status('Zapisano')}
+  catch(e){busy.delete(id);status('Nie zapisano zmian');toast('Zmiana nie została zapisana.','Spróbuj ponownie',()=>[...dirty.keys()].forEach(flush))}}
+const kind=k=>[...docs].filter(([,v])=>v.kind===k).map(([id,v])=>({...v,id}));
+const prof=()=>docs.get('profil');
+const goals=()=>kind('cel').sort((a,b)=>a.o-b.o||(a.id<b.id?-1:1));
+const save=(id,v)=>{const c=clone(v);delete c.id;put(id,c);render()};
+
+/* ---------- Logika planu ---------- */
+const gDone=g=>g.steps.length>0&&g.steps.every(s=>s.done);
+const gPct=g=>{const t=sum(g.steps,s=>s.h||1);return t?Math.round(100*sum(g.steps.filter(s=>s.done),s=>s.h||1)/t):0};
+const mk=(t,o)=>({kind:'cel',o,tpl:t.k,area:t.a,title:t.t,measure:t.m,steps:t.s.map(([x,h],i)=>({id:t.k+i,t:x,h,d:'',done:''}))});
+// Terminy idą po kolei: suma godzin / godziny w tygodniu
+function schedule(gs,hours,from){let c=0;for(const g of gs)for(const s of g.steps)if(!s.done){c+=s.h||1;s.d=add(from,Math.ceil(c/hours*7))}return c}
+function pick(levels){const by=k=>LIB.filter(t=>t.a===k),out=[by('marka')[0]];
+  const gaps=AREAS.map(a=>({k:a[0],g:levels[a[0]]?a[3]-levels[a[0]]:0})).filter(x=>x.g>0).sort((x,y)=>y.g-x.g);
+  gaps.forEach(x=>out.push(by(x.k)[0]));gaps.filter(x=>x.g>1).forEach(x=>out.push(by(x.k)[1]));out.push(by('marka')[1],by('marka')[2]);return out.filter(Boolean)}
+const ready100=p=>Math.round(100*sum(AREAS,a=>Math.min(p.lv[a[0]],p.tg[a[0]]))/sum(AREAS,a=>p.tg[a[0]]));
+function forecast(){const p=prof(),left=sum(goals(),g=>sum(g.steps.filter(s=>!s.done),s=>s.h||1)),end=add(today(),Math.ceil(left/p.hours*7)),days=Math.max(1,diff(today(),p.date));
+  return{left,end,ok:end<=p.date,need:Math.ceil(left/(days/7))}}
+
+/* ---------- Widoki ---------- */
+const nextYear=()=>{const d=new Date();d.setFullYear(d.getFullYear()+1);return iso(d)};
+let draft={lv:{},date:nextYear(),hours:4},view='plan',flt={q:'',a:'',s:'open'},open=new Set();
+const levels=(k,cur,tg,pre)=>`<div class="lv">${[1,2,3,4,5].map(n=>`<label class="${n<=cur?'on':''} ${n===tg?'tg':''}" title="${LV[n]}"><input type="radio" id="${pre}-${k}-${n}" name="${pre}-${k}" value="${n}" data-lv="${pre}" data-k="${k}" ${n===cur?'checked':''} aria-label="${n}: ${LV[n]}">${n}</label>`).join('')}</div>`;
+function setup(){const n=Object.keys(draft.lv).length,all=n===AREAS.length,t=pick(draft.lv),h=sum(t,x=>sum(x.s,s=>s[1])),hrs=Math.max(1,+draft.hours||1),end=add(today(),Math.ceil(h/hrs*7)),ok=draft.date&&end<=draft.date,wk=draft.date?Math.max(1,diff(today(),draft.date)/7):1;
+return `<div class="stack2"><h1>Oceń, gdzie jesteś dziś. Plan powstanie sam.</h1><p class="mut">Dziesięć obszarów, które składają się na pracę HR managera. Im większa różnica do poziomu docelowego (czerwona kreska), tym wcześniej obszar trafi do planu.</p></div>
+<div class="cols"><div>${AREAS.map(a=>`<fieldset><legend>${a[1]}</legend>${levels(a[0],draft.lv[a[0]]||0,a[3],'st')}<p class="mut sm">${a[2]}</p><p class="sm">${draft.lv[a[0]]?draft.lv[a[0]]+' – '+LV[draft.lv[a[0]]]:'<span class="mut">1 – dopiero zaczynam, 5 – odpowiadam za całość</span>'}</p></fieldset>`).join('')}</div>
+<div class="side panel"><h2>Twój plan</h2>
+<label class="f">Kiedy chcesz objąć stanowisko?<input type="date" id="d-date" min="${add(today(),7)}" value="${esc(draft.date)}"></label>
+<label class="f">Ile godzin tygodniowo masz na rozwój?<input type="number" id="d-hours" min="1" max="40" value="${esc(draft.hours)}"></label>
+<p id="sumup">${all?`${pl(t.length,'cel','cele','celów')}, około ${h} godzin pracy. Przy tym tempie koniec wypada <b>${fd(end,1)}</b>. ${ok?'Zdążysz przed swoją datą.':`<span class="late">To po Twojej dacie. Potrzeba ${Math.ceil(h/wk)} godz. tygodniowo albo późniejszego terminu.</span>`}`:`Ocenione obszary: ${n} z ${AREAS.length}.`}</p>
+<button class="pri" id="go" data-act="start">Ułóż mój plan</button><p class="mut sm">Poziomy docelowe i godziny to propozycja startowa. Wszystko zmienisz później.</p></div></div>`}
+const stepRow=(g,s,from)=>{const late=!s.done&&s.d&&s.d<today();return `<li class="st ${s.done?'ok':''}"><input type="checkbox" id="${from}-${esc(g.id)}-${esc(s.id)}" data-act="tick" data-g="${esc(g.id)}" data-s="${esc(s.id)}" ${s.done?'checked':''}><label for="${from}-${esc(g.id)}-${esc(s.id)}">${esc(s.t)}${from==='p'?`<br><span class="mut sm">${esc(g.title)}</span>`:''}</label><time class="${late?'late':'mut'}">${s.done?'zrobione':late?'po terminie, '+fd(s.d):fd(s.d)}</time></li>`};
+function vPlan(){const p=prof(),gs=goals(),f=forecast(),days=diff(today(),p.date),now=gs.find(g=>!gDone(g)),done=gs.filter(gDone).length;
+const nx=gs.flatMap(g=>g.steps.filter(s=>!s.done).map(s=>({g,s}))).sort((a,b)=>(a.s.d||'9')<(b.s.d||'9')?-1:1).slice(0,7),late=nx.some(x=>x.s.d&&x.s.d<today());
+const ap=kind('apl').filter(a=>a.next&&a.st!=='Zakończone').sort((a,b)=>a.next<b.next?-1:1).slice(0,3);
+return `<section class="hero"><h1>${days>0?pl(days,'dzień','dni','dni')+' do stanowiska HR managera':'Termin minął. Ustaw nową datę.'}</h1><p class="mut" style="margin-top:10px">${now?`Teraz: ${esc(now.title)}`:gs.length?'Wszystkie cele z planu są zrealizowane.':'Dodaj pierwszy cel, aby zbudować schody.'}</p>
+<div class="stairs">${gs.map((g,i)=>`<button id="sch-${esc(g.id)}" class="${g===now?'now':''}" style="height:${Math.round(14+82*(i+1)/gs.length)}%" data-act="goto" data-g="${esc(g.id)}" title="${esc(g.title)}" aria-label="${esc(g.title)}, ${gPct(g)}% gotowe"><i style="height:${gPct(g)}%"></i></button>`).join('')}</div></section>
+<div class="facts"><div><b>${ready100(p)}%</b><span class="mut sm">gotowości według Twojej samooceny</span></div><div><b>${done} z ${gs.length}</b><span class="mut sm">celów zrealizowanych</span></div><div><b>${kind('suk').length}</b><span class="mut sm">sukcesów do CV i na rozmowę</span></div></div>
+<div class="cols"><section><div class="row sb"><h2>Najbliższe kroki</h2><button class="txt" data-act="ics" id="ics">Terminy do kalendarza</button></div><ul style="margin-top:12px">${nx.map(x=>stepRow(x.g,x.s,'p')).join('')||'<li class="mut">Brak otwartych kroków. Dodaj cel z biblioteki.</li>'}</ul></section>
+<div class="side stack2"><section class="panel"><h2>Tempo</h2><p>${f.left?`Zostało około ${f.left} godz. Przy ${p.hours} godz. tygodniowo skończysz <b>${fd(f.end,1)}</b>. ${f.ok?'To przed Twoją datą.':`<span class="late">To po Twojej dacie ${fd(p.date,1)}. ${days>0?`Potrzeba ${f.need} godz. tygodniowo.`:''}</span>`}`:'Nie masz otwartych kroków.'}</p>
+<div class="row"><button data-act="dlg" data-t="set" id="b-set">Zmień datę lub tempo</button>${f.left?`<button data-act="resched" id="b-res" class="${late?'pri':''}">Przelicz terminy od dziś</button>`:''}</div></section>
+${ap.length?`<section class="panel"><h2>Rekrutacje</h2><ul>${ap.map(a=>`<li><b>${esc(a.firm)}</b>: ${esc(a.step||a.st)} <span class="${a.next<today()?'late':'mut'}">${fd(a.next)}</span></li>`).join('')}</ul></section>`:''}</div></div>`}
+function vCele(){const all=goals();return `<div class="row sb"><h1>Cele</h1><div class="row"><button data-act="dlg" data-t="lib" id="b-lib">Dodaj z biblioteki</button><button class="pri" data-act="dlg" data-t="cel" id="b-new">Własny cel</button></div></div>
+<div class="filters"><label class="f">Szukaj<input type="search" id="f-q" data-f="q" value="${esc(flt.q)}"></label><label class="f">Obszar<select id="f-a" data-f="a"><option value="">Wszystkie</option>${[...AREAS,MK].map(a=>`<option value="${a[0]}" ${flt.a===a[0]?'selected':''}>${a[1]}</option>`).join('')}</select></label><label class="f">Pokaż<select id="f-s" data-f="s">${[['open','W trakcie i przed startem'],['done','Zrealizowane'],['','Wszystkie']].map(o=>`<option value="${o[0]}" ${flt.s===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></label></div>
+<div id="glist">${glist(all)}</div>`}
+function glist(all){const q=flt.q.toLowerCase(),gs=all.filter(g=>(!flt.a||g.area===flt.a)&&(!flt.s||(flt.s==='done')===gDone(g))&&(!q||(g.title+' '+g.measure+' '+g.steps.map(s=>s.t).join(' ')).toLowerCase().includes(q)));
+const now=all.find(g=>!gDone(g));
+return gs.map(g=>`<details class="goal" id="g-${esc(g.id)}" data-gid="${esc(g.id)}" ${open.has(g.id)||(g===now&&!open.has('x'+g.id))?'open':''}><summary><span class="row sb"><h3>${esc(g.title)}</h3><span class="mut sm">${esc(an(g.area))}, ${g.steps.filter(s=>s.done).length} z ${g.steps.length}</span></span><span class="bar"><i style="width:${gPct(g)}%"></i></span></summary><p class="sm"><b>Gotowe, gdy:</b> ${esc(g.measure||'nie określono')}</p><ul style="margin-top:10px">${g.steps.map(s=>stepRow(g,s,'c')).join('')}</ul><div class="row"><button class="txt" data-act="dlg" data-t="cel" data-id="${esc(g.id)}">Edytuj</button><button class="txt" data-act="up" data-id="${esc(g.id)}">Wcześniej</button><button class="txt" data-act="down" data-id="${esc(g.id)}">Później</button><button class="txt" data-act="del" data-id="${esc(g.id)}">Usuń</button></div></details>`).join('')||'<p class="mut">Nic nie pasuje do filtrów.</p>'}
+function vKomp(){const p=prof(),g=AREAS.map(a=>[a,p.tg[a[0]]-p.lv[a[0]]]).sort((x,y)=>y[1]-x[1]);return `<div class="stack2"><h1>${g[0][1]>0?`Największa luka: ${g[0][0][1].toLowerCase()}`:'Wszystkie obszary na poziomie docelowym'}</h1><p class="mut">Zmieniaj ocenę, gdy masz na nią dowód z pracy. Czerwona kreska to poziom docelowy.</p></div>
+<div>${g.map(([a,d])=>{const k=a[0],free=LIB.filter(t=>t.a===k&&!goals().some(x=>x.tpl===t.k));return `<fieldset><legend>${a[1]}</legend>${levels(k,p.lv[k],p.tg[k],'kp')}<div class="sm"><p class="mut">${a[2]}</p><p>${LV[p.lv[k]]}. ${d>0?`Do celu: ${pl(d,'poziom','poziomy','poziomów')}.`:'Cel osiągnięty.'} ${p.lv[k]!==p.st[k]?`Na starcie: ${p.st[k]}.`:''}</p></div><div class="row"><label class="row sm">Poziom docelowy <select id="tg-${k}" data-tg="${k}" style="width:70px">${[1,2,3,4,5].map(n=>`<option ${n===p.tg[k]?'selected':''}>${n}</option>`).join('')}</select></label>${d>0&&free.length?`<button class="txt" id="fr-${k}" data-act="addtpl" data-k="${free[0].k}">Dodaj cel z tego obszaru</button>`:''}</div></fieldset>`}).join('')}</div>`}
+const sText=s=>[s.title,s.sit&&'Sytuacja: '+s.sit,s.act&&'Działanie: '+s.act,s.res&&'Wynik: '+s.res].filter(Boolean).join('\n');
+function vSuk(){const l=kind('suk').sort((a,b)=>a.date<b.date?1:-1);return `<div class="row sb"><h1>Sukcesy</h1><div class="row">${l.length?'<button data-act="copyall" id="b-ca">Kopiuj wszystkie</button>':''}<button class="pri" data-act="dlg" data-t="suk" id="b-suk">Zapisz sukces</button></div></div>
+${l.length?`<div>${l.map(s=>`<article class="card"><div class="row sb"><h3>${esc(s.title)}</h3><span class="mut sm">${esc(an(s.area))}, ${fd(s.date)}</span></div>${[['Sytuacja',s.sit],['Działanie',s.act],['Wynik',s.res]].filter(x=>x[1]).map(x=>`<p class="pre"><b>${x[0]}:</b> ${esc(x[1])}</p>`).join('')}${s.res&&/\d/.test(s.res)?'':'<p class="late sm">Dopisz wynik z liczbą. Bez niej trudno użyć tego w CV.</p>'}<div class="row"><button class="txt" data-act="copy" data-id="${s.id}">Kopiuj</button><button class="txt" data-act="dlg" data-t="suk" data-id="${s.id}">Edytuj</button><button class="txt" data-act="del" data-id="${s.id}">Usuń</button></div></article>`).join('')}</div>`
+:`<section class="panel"><h2>Zapisuj wyniki od razu, zanim uciekną liczby</h2><p>Każdy wpis ma trzy części: sytuację, Twoje działanie i wynik. Z takich wpisów złożysz CV i odpowiedzi na rozmowie.</p><p class="mut"><b>Przykład:</b> Sytuacja: rekrutacja magazyniera trwała 41 dni. Działanie: skrócenie procesu do dwóch etapów. Wynik: 24 dni po kwartale.</p></section>`}`}
+function vRek(){const l=kind('apl');return `<div class="row sb"><h1>Rekrutacje</h1><button class="pri" data-act="dlg" data-t="apl" id="b-apl">Dodaj ofertę</button></div>
+${l.length?APS.map(st=>{const x=l.filter(a=>a.st===st).sort((a,b)=>(a.next||'9')<(b.next||'9')?-1:1);return x.length?`<section><h2>${st} <span class="mut">${x.length}</span></h2>${x.map(a=>`<article class="card"><div class="row sb"><h3>${esc(a.role)}, ${esc(a.firm)}</h3>${a.next?`<span class="sm ${a.next<today()&&st!=='Zakończone'?'late':'mut'}">${esc(a.step||'Następny krok')}: ${fd(a.next)}</span>`:''}</div>${a.pay?`<p>Wynagrodzenie: ${esc(a.pay)}</p>`:''}${a.note?`<p class="pre">${esc(a.note)}</p>`:''}<div class="row"><label class="row sm">Etap <select id="ap-${a.id}" data-ap="${a.id}" style="width:auto">${APS.map(s=>`<option ${s===st?'selected':''}>${s}</option>`).join('')}</select></label>${/^https:\/\//.test(a.url||'')?`<a href="${esc(a.url)}" target="_blank" rel="noopener" style="color:var(--slate)">Ogłoszenie</a>`:''}<button class="txt" data-act="dlg" data-t="apl" data-id="${a.id}">Edytuj</button><button class="txt" data-act="del" data-id="${a.id}">Usuń</button></div></article>`).join('')}</section>`:''}).join('')
+:`<section class="panel"><h2>Nie masz jeszcze żadnej oferty</h2><p>Dodaj też awans wewnętrzny w obecnej firmie. Każda pozycja ma etap, następny krok i termin, który pojawi się w planie.</p></section>`}`}
+function vPyt(){const n=QS.filter(q=>docs.get('odp-'+q[0])?.text).length;return `<div class="stack2"><h1>Rozmowa kwalifikacyjna</h1><p class="mut">Przygotowane odpowiedzi: ${n} z ${QS.length}. Mów na głos i zmieść się w 2 minutach.</p></div><div>${QS.map(q=>{const o=docs.get('odp-'+q[0])?.text;return `<article class="card"><h3>${q[1]}</h3><p class="mut">${q[2]}</p>${o?`<p class="pre">${esc(o)}</p>`:''}<div><button class="${o?'txt':''}" id="b-${q[0]}" data-act="dlg" data-t="odp" data-id="${q[0]}">${o?'Edytuj odpowiedź':'Napisz odpowiedź'}</button></div></article>`}).join('')}</div>`}
+const V={plan:vPlan,cele:vCele,kompetencje:vKomp,sukcesy:vSuk,rekrutacje:vRek,pytania:vPyt};
+function render(){if(!ready)return;const f=document.activeElement?.id,p=prof();$('#nav').hidden=!p;
+  $('#nav').innerHTML=VIEWS.map(v=>`<a href="#${v[0]}" id="n-${v[0]}" ${v[0]===view?'aria-current="page"':''}>${v[1]}</a>`).join('');
+  const n=$('#n-'+view);if(n)$('#nav').scrollLeft=n.offsetLeft-$('#nav').clientWidth/2+n.offsetWidth/2;
+  app.innerHTML=p?V[view]():setup();if(f&&!dlg.open)document.getElementById(f)?.focus({preventScroll:true})}
+
+/* ---------- Okna edycji ---------- */
+let cur=null;
+const opts=(l,s)=>l.map(x=>`<option value="${x[0]}" ${x[0]===s?'selected':''}>${x[1]}</option>`).join('');
+const fld=(n,l,v,t='text',x='')=>`<label class="f">${l}${t==='area'?`<textarea name="${n}" id="x-${n}" ${x}>${esc(v)}</textarea>`:`<input type="${t}" name="${n}" id="x-${n}" value="${esc(v)}" ${x}>`}</label>`;
+const areaSel=v=>`<label class="f">Obszar<select name="area" id="x-area">${opts([...AREAS,MK],v)}</select></label>`;
+const srow=s=>`<div class="sr" data-sid="${esc(s.id||'')}" data-done="${esc(s.done||'')}"><input data-p="t" aria-label="Treść kroku" placeholder="Co konkretnie zrobisz?" value="${esc(s.t)}"><input type="date" data-p="d" aria-label="Termin" value="${esc(s.d)}"><input type="number" data-p="h" aria-label="Godziny" title="Godziny" min="1" max="200" value="${esc(s.h||2)}"><button type="button" class="txt" data-act="rmstep" style="justify-self:start">Usuń krok</button></div>`;
+const D={
+set:{t:()=>'Data i tempo',get:()=>({date:prof().date,hours:prof().hours}),b:v=>fld('date','Data objęcia stanowiska',v.date,'date',`required min="${today()}"`)+fld('hours','Godziny tygodniowo',v.hours,'number','required min="1" max="40"')+'<label class="row"><input type="checkbox" name="re" id="x-re" checked> Przelicz terminy otwartych kroków</label>',
+ ok:v=>{save('profil',{...prof(),date:v.date,hours:+v.hours});if(v.re)resched()}},
+cel:{t:id=>id?'Edytuj cel':'Własny cel',get:id=>id?docs.get(id):{title:'',area:'biznes',measure:'',steps:[{t:'',h:2,d:''}]},b:v=>fld('title','Cel',v.title,'text','required maxlength="160"')+areaSel(v.area)+fld('measure','Po czym poznasz, że cel jest osiągnięty?',v.measure,'area')+`<div class="stack2"><h3>Kroki: treść, termin, godziny</h3><div class="stack2" id="steps">${v.steps.map(srow).join('')}</div><button type="button" data-act="addstep">Dodaj krok</button></div>`,
+ ok:(v,id)=>{const old=id&&docs.get(id);const steps=v.steps.filter(s=>s.t.trim()).map(s=>({id:s.id||uid('k'),t:s.t.trim(),h:Math.max(1,+s.h||1),d:s.d,done:s.done}));if(!steps.length)return 'Dodaj co najmniej jeden krok.';const nid=id||uid('cel');save(nid,{...(old||{kind:'cel',o:Math.max(0,...goals().map(g=>g.o))+1}),title:v.title,area:v.area,measure:v.measure,steps});open.add(nid);render()}},
+suk:{t:id=>id?'Edytuj sukces':'Zapisz sukces',get:id=>id&&docs.get(id)||{title:'',area:'biznes',date:today(),sit:'',act:'',res:''},b:v=>fld('title','Co się udało?',v.title,'text','required maxlength="160"')+`<div class="two">${areaSel(v.area)}${fld('date','Data',v.date,'date','required')}</div>`+fld('sit','Sytuacja: jaki był problem?',v.sit,'area')+fld('act','Działanie: co zależało od Ciebie?',v.act,'area')+fld('res','Wynik: podaj liczbę',v.res,'area')+'<p class="mut sm">Nie wpisuj nazwisk ani danych pracowników.</p>',
+ ok:(v,id)=>{save(id||uid('suk'),{kind:'suk',...v})}},
+apl:{t:id=>id?'Edytuj ofertę':'Dodaj ofertę',get:id=>id?docs.get(id):{firm:'',role:'HR Manager',st:APS[0],step:'',next:'',pay:'',url:'',note:''},b:v=>`<div class="two">${fld('firm','Firma',v.firm,'text','required')}${fld('role','Stanowisko',v.role,'text','required')}<label class="f">Etap<select name="st" id="x-st">${opts(APS.map(a=>[a,a]),v.st)}</select></label>${fld('pay','Wynagrodzenie',v.pay)}${fld('step','Następny krok',v.step)}${fld('next','Termin kroku',v.next,'date')}</div>`+fld('url','Link do ogłoszenia (https://…)',v.url,'url')+fld('note','Notatki',v.note,'area'),
+ ok:(v,id)=>{save(id||uid('apl'),{kind:'apl',...v})}},
+odp:{t:id=>QS.find(q=>q[0]===id)[1],get:id=>({text:docs.get('odp-'+id)?.text||''}),b:(v,id)=>`<p class="mut">${QS.find(q=>q[0]===id)[2]}</p>`+fld('text','Twoja odpowiedź',v.text,'area','style="min-height:220px"')+(kind('suk').length?`<div class="panel"><h3>Sukcesy, których możesz użyć</h3><ul>${kind('suk').map(s=>`<li>${esc(s.title)}${s.res?': '+esc(s.res):''}</li>`).join('')}</ul></div>`:''),
+ ok:(v,id)=>{v.text.trim()?save('odp-'+id,{kind:'odp',text:v.text.trim()}):docs.has('odp-'+id)&&(put('odp-'+id,null),render())}},
+lib:{t:()=>'Biblioteka celów',get:()=>({}),b:()=>{const l=LIB.filter(t=>!goals().some(g=>g.tpl===t.k));return l.length?`<div>${l.map(t=>`<div class="card"><h3>${t.t}</h3><p class="sm mut">${an(t.a)}, około ${sum(t.s,s=>s[1])} godz.</p><p class="sm">${t.m}</p><div><button type="button" data-act="addtpl" data-k="${t.k}">Dodaj do planu</button></div></div>`).join('')}</div>`:'<p>Masz już w planie wszystkie cele z biblioteki.</p>'},ok:()=>{}}};
+function readForm(){const f=$('#frm'),v={};for(const e of f.elements)if(e.name)v[e.name]=e.type==='checkbox'?e.checked:e.value;
+  if($('#steps'))v.steps=[...document.querySelectorAll('.sr')].map(r=>({id:r.dataset.sid,done:r.dataset.done,...Object.fromEntries([...r.querySelectorAll('[data-p]')].map(i=>[i.dataset.p,i.value]))}));return v}
+function openDlg(t,id,vals){const d=D[t];cur={t,id};dlg.innerHTML=`<form id="frm"><h2 id="dt">${esc(d.t(id))}</h2>${d.b(vals||d.get(id),id)}<p class="late" id="err" role="alert" hidden></p><div class="row">${t==='lib'?'':'<button class="pri">Zapisz</button>'}<button type="button" data-act="close">${t==='lib'?'Zamknij':'Anuluj'}</button></div></form>`;if(!dlg.open)dlg.showModal()}
+dlg.addEventListener('submit',e=>{e.preventDefault();const r=D[cur.t].ok(readForm(),cur.id);if(typeof r==='string'){$('#err').textContent=r;$('#err').hidden=false}else dlg.close()});
+dlg.addEventListener('close',()=>{cur=null;render()});
+
+/* ---------- Akcje ---------- */
+let tt;function toast(m,b,fn){const t=$('#toast');t.innerHTML=`<span>${esc(m)}</span>${b?`<button>${esc(b)}</button>`:''}`;t.hidden=false;if(b)t.querySelector('button').onclick=()=>{t.hidden=true;fn()};clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,b?9000:3500)}
+function resched(){const before=goals(),gs=clone(before);schedule(gs,prof().hours,today());let n=0;gs.forEach((g,i)=>{if(JSON.stringify(g)!==JSON.stringify(before[i])){n++;save(g.id,g)}});toast(n?'Terminy przeliczone od dziś.':'Terminy są już aktualne.',n?'Cofnij':'',()=>before.forEach(g=>docs.has(g.id)&&save(g.id,g)))}
+function addTpl(k){const t=LIB.find(x=>x.k===k),gs=goals(),g=mk(t,Math.max(0,...gs.map(x=>x.o))+1);const last=gs.flatMap(x=>x.steps).filter(s=>!s.done&&s.d).map(s=>s.d).sort().pop();schedule([g],prof().hours,last>today()?last:today());save('cel-'+k,g);toast('Cel dodany na końcu planu.')}
+const copy=t=>navigator.clipboard.writeText(t).then(()=>toast('Skopiowano.'),()=>toast('Przeglądarka nie pozwoliła skopiować.'));
+let dl=null;
+async function ics(){const e=s=>String(s).replace(/\\/g,'\\\\').replace(/[;,]/g,'\\$&').replace(/\r?\n/g,'\\n'),z=s=>s.replaceAll('-',''),fold=l=>[...l].reduce((o,c,i)=>o+(i&&i%36===0?'\r\n ':'')+c,'');
+  const st=new Date().toISOString().replace(/[-:]|\.\d+/g,''),ev=goals().flatMap(g=>g.steps.filter(s=>!s.done&&s.d).map(s=>['BEGIN:VEVENT','UID:'+g.id+'-'+s.id+'@droga-hr','DTSTAMP:'+st,'DTSTART;VALUE=DATE:'+z(s.d),'DTEND;VALUE=DATE:'+z(add(s.d,1)),'SUMMARY:'+e(s.t),'DESCRIPTION:'+e(g.title),'TRANSP:TRANSPARENT','END:VEVENT']));
+  if(!ev.length)return toast('Nie ma otwartych kroków z terminem.');
+  const data=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Droga do HR managera//PL',...ev.flat(),'END:VCALENDAR',''].map(fold).join('\r\n'),filename='plan-hr-manager.ics';
+  if(dl)return dl.save({filename,data}).then(()=>toast('Plik gotowy. Otwórz go w swoim kalendarzu.'),()=>toast('Plik nie został zapisany.'));
+  if(window.claude)return toast('Pobieranie plików nie jest tu dostępne.');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/calendar'}));a.download=filename;a.click()}
+const A={
+start(){const m=AREAS.find(a=>!draft.lv[a[0]]);if(m){toast('Oceń jeszcze: '+m[1]+'.');const e=document.getElementById('st-'+m[0]+'-1');e.focus({preventScroll:true});e.closest('fieldset').scrollIntoView({block:'center'});return}
+  if(!draft.date||draft.date<=today())return toast('Wybierz datę w przyszłości.');const h=Math.min(40,Math.max(1,Math.round(+draft.hours)||1));
+  const gs=pick(draft.lv).map((t,i)=>mk(t,i+1));schedule(gs,h,today());gs.forEach(g=>put('cel-'+g.tpl,g));
+  put('profil',{kind:'profil',date:draft.date,hours:h,lv:{...draft.lv},st:{...draft.lv},tg:Object.fromEntries(AREAS.map(a=>[a[0],a[3]])),from:today()});view='plan';render();scrollTo(0,0)},
+tick(b){const g=clone(docs.get(b.dataset.g)),s=g.steps.find(x=>x.id===b.dataset.s);s.done=s.done?'':today();open.add(b.dataset.g);save(b.dataset.g,g);
+  if(s.done&&gDone(g))toast('Cel zrealizowany: '+g.title,'Zapisz jako sukces',()=>openDlg('suk',null,{title:g.title,area:g.area,date:today(),sit:'',act:'',res:''}));
+  else if(s.done)toast('Krok zrobiony.','Cofnij',()=>{const c=clone(docs.get(b.dataset.g)),x=c.steps.find(q=>q.id===s.id);if(x){x.done='';save(b.dataset.g,c)}})},
+goto(b){flt={q:'',a:'',s:''};open.add(b.dataset.g);view='cele';history.replaceState(null,'','#cele');render();document.getElementById('g-'+b.dataset.g)?.scrollIntoView()},
+dlg(b){openDlg(b.dataset.t,b.dataset.id)},close(){dlg.close()},
+del(b){const id=b.dataset.id,v=docs.get(id);put(id,null);render();toast('Usunięto.','Cofnij',()=>save(id,v))},
+move(id,d){const gs=goals(),i=gs.findIndex(g=>g.id===id),j=i+d;if(j<0||j>=gs.length)return;[gs[i],gs[j]]=[gs[j],gs[i]];gs.forEach((g,n)=>{if(g.o!==n+1)save(g.id,{...g,o:n+1})});toast('Kolejność zmieniona.','Przelicz terminy',resched)},
+up(b){A.move(b.dataset.id,-1)},down(b){A.move(b.dataset.id,1)},
+addtpl(b){addTpl(b.dataset.k);if(dlg.open)openDlg('lib')},
+addstep(){$('#steps').insertAdjacentHTML('beforeend',srow({t:'',d:'',h:2}));$('#steps').lastElementChild.querySelector('input').focus()},
+rmstep(b){b.closest('.sr').remove()},resched,ics,
+copy(b){copy(sText(docs.get(b.dataset.id)))},copyall(){copy(kind('suk').sort((a,b)=>a.date<b.date?1:-1).map(sText).join('\n\n'))}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&b.type!=='checkbox')A[b.dataset.act](b)});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
+  if(d.act==='tick')A.tick(t);
+  else if(d.lv==='st'){draft.lv[d.k]=+t.value;render()}
+  else if(d.lv==='kp'){const p=clone(prof());p.lv[d.k]=+t.value;save('profil',p)}
+  else if(d.tg){const p=clone(prof());p.tg[d.tg]=+t.value;save('profil',p)}
+  else if(d.ap)save(d.ap,{...docs.get(d.ap),st:t.value});
+  else if(t.id==='d-date'||t.id==='d-hours'){draft[t.id.slice(2)]=t.value;render()}});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.f){flt[t.dataset.f]=t.value;$('#glist').innerHTML=glist(goals())}else if(t.id==='d-date'||t.id==='d-hours')draft[t.id.slice(2)]=t.value});
+document.addEventListener('toggle',e=>{const g=e.target.dataset?.gid;if(!g)return;if(e.target.open){open.add(g);open.delete('x'+g)}else{open.delete(g);open.add('x'+g)}},true);
+const route=()=>{const h=location.hash.slice(1);view=V[h]?h:'plan';render()};
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+addEventListener('claude:export',e=>{if(prof()&&view==='cele')e.detail.setRows('#glist',goals().flatMap(g=>g.steps.map(s=>({Cel:g.title,Obszar:an(g.area),Krok:s.t,Termin:s.d,Godziny:s.h,Zrobione:s.done?'tak':'nie'}))))});
+
+/* ---------- Start ---------- */
+const hot=window.claude?.hot;let held=null;
+hot?.snapshot(()=>({draft,flt,dlg:cur&&dlg.open?{...cur,vals:readForm()}:null}));
+function begin(){ready=true;route();if(held?.dlg&&prof()){const{t,id,vals}=held.dlg;if(!id||t==='odp'||docs.has(id))openDlg(t,id,vals)}held=null}
+function local(){mode='local';try{JSON.parse(localStorage.getItem(LS)||'[]').forEach(([k,v])=>docs.set(k,v))}catch{}status('Zapis tylko w tej przeglądarce');begin()}
+async function boot(d){if(d?.draft)draft=d.draft;if(d?.flt)flt=d.flt;held=d;
+  if(!window.claude?.use)return local();
+  const fail=()=>{if(!ready)app.innerHTML='<h1>Nie mogę wczytać planu</h1><p>Twoje dane są bezpieczne, ale połączenie trwa zbyt długo. Nadal próbuję. Możesz też odświeżyć stronę.</p>'},timer=setTimeout(fail,10000);
+  claude.use('downloads').then(x=>dl=x).catch(()=>{});
+  try{const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]),id=db&&user?await user.id():null;
+    if(!id){clearTimeout(timer);return local()}
+    mode='db';col=db.collection('data/users/'+id);
+    col.onSnapshot(sn=>{if(!ready&&sn.metadata?.fromCache)return;clearTimeout(timer);const seen=new Set();
+      sn.docs.forEach(x=>{seen.add(x.id);if(!dirty.has(x.id))docs.set(x.id,clone(x.data()))});
+      for(const k of[...docs.keys()])if(!seen.has(k)&&!dirty.has(k))docs.delete(k);
+      if(!ready){status('Zapis na Twoim koncie');begin()}else if(!dlg.open)render()},()=>{clearTimeout(timer);ready?status('Brak połączenia z zapisem'):fail()});
+  }catch{clearTimeout(timer);fail()}}
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script></body></html>
